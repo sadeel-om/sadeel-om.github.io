@@ -203,11 +203,12 @@ th{background:var(--soft)}
 const SHEET_ID = '1CfD8wZUK5KlVKASqoUsta63sTK_LO2GVxsIgM7fw6WM';
 /* رابط سكربت الطلبات (Google Apps Script) — يسجّل الطلب في الملف ويحجز القطع الجاهزة تلقائيًا */
 const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbyJDLWGyWXszlmExZuikSqhQcjS7sBoqCB8IKJj9dVHbuHvmzgBaZJmTYh1NP4QWS15/exec';
-let S = {whatsapp:'96894441453', feeOffice:1, feeDoor:2, courier:'جيناكم', ribbon:'تصفية مخورات سديل ميني بـ 5.500 ر.ع لين نفاذ الكمية', bank:'بنك مسقط',bankName:'MAAT#################### ALH',bankPhone:'77104757',bankAcc:'0325049116480013',bankIban:'OM540270325049116480013', giftWrap:20,giftFee:4,prep:'التسليم الفوري خلال 1–4 أيام عمل ويوصلك',custom:'التفصيل يحتاج 2–3 أسابيع (بدون الويكند)، وبعدها يتم الشحن',site:'https://sadeel.netlify.app'};
+let S = {whatsapp:'96894441453', feeOffice:1, feeDoor:2, courier:'جيناكم', ribbon:'تصفية مخورات سديل ميني بـ 5.500 ر.ع لين نفاذ الكمية', bank:'بنك مسقط',bankName:'MAAT#################### ALH',bankPhone:'77104757',bankAcc:'0325049116480013',bankIban:'OM540270325049116480013', giftWrap:20,giftFee:4,prep:'التسليم الفوري خلال 1–4 أيام عمل ويوصلك',custom:'التفصيل يحتاج 2–3 أسابيع (بدون الويكند)، وبعدها يتم الشحن',site:'https://sadeel-om.github.io',bundle:0.5};
 let COLS = [
  {brand:'wear',name:'كولكشن العيد',order:10,status:'ظاهر'},
  {brand:'wear',name:'قطع غير مخيطة',order:30,status:'قريبًا',note:'شيل · قطع ويل · حراير — للتسليم الفوري، وتقدري تفصليها عند خياطتك'},
  {brand:'mini',name:'المخورات',order:10,status:'ظاهر'},
+ {brand:'mini',name:'السراويل',order:15,status:'ظاهر'},
  {brand:'mini',name:'لبسات العيد',order:20,status:'قريبًا'}];
 let P = [
  {code:'ZM 01',brand:'wear',col:'كولكشن العيد',name:'',desc:'لبسة تناسب أول أيام العيد، وتتنفذ بعدة ألوان. عليها شك يدوي وتطريز في الأكمام والأمام بطول اللبسة.',price:38,sale:'',optLabel:'الشيلة',opts:'مع الشيلة (عليها شغل):38|بدون الشيلة (اللبسة فقط):36.5',sizes:'',colors:'نفس لون الصور,لون من كتالوج الألوان',colorChart:'العرين',imgs:'img/zm01-1.jpg,img/zm01-2.jpg,img/zm01-3.jpg,img/zm01-4.jpg,img/zm01-5.jpg',shape:'jal',c:'#5c1f3a',a:'#e8c9b8',order:10,status:'ظاهر',custom:'نعم'},
@@ -245,7 +246,13 @@ let P = [
  {code:'SM 30',brand:'mini',col:'المخورات',name:'',desc:'مخورة قطن مطرزة، قطعة وحدة متوفرة بهذا المقاس.',price:6.5,sale:5.5,sizes:'28',readyStock:'28',one:'نعم',colors:'نفس لون الصورة',imgs:'img/sm30.jpg',shape:'mini',chart:'mukh',c:'#f2c6d2',a:'#c9728b',order:300,status:'ظاهر',custom:'لا'},
  {code:'SM 31',brand:'mini',col:'المخورات',name:'',desc:'مخورة قطن مطرزة، قطعة وحدة متوفرة بهذا المقاس.',price:6.5,sale:5.5,sizes:'32',readyStock:'32',one:'نعم',colors:'نفس لون الصورة',imgs:'img/sm31.jpg',shape:'mini',chart:'mukh',c:'#f2c6d2',a:'#c9728b',order:310,status:'ظاهر',custom:'لا'},
  {code:'SM 32',brand:'mini',col:'المخورات',name:'',desc:'مخورة قطن مطرزة، قطعة وحدة متوفرة بهذا المقاس.',price:6.5,sale:5.5,sizes:'30',readyStock:'30',one:'نعم',colors:'نفس لون الصورة',imgs:'img/sm32.jpg',shape:'mini',chart:'mukh',c:'#f2c6d2',a:'#c9728b',order:320,status:'ظاهر',custom:'لا'},
- {code:'SM 33',brand:'mini',col:'المخورات',name:'',desc:'مخورة قطن مطرزة، قطعة وحدة متوفرة بهذا المقاس.',price:6.5,sale:5.5,sizes:'30',readyStock:'30',one:'نعم',colors:'نفس لون الصورة',imgs:'img/sm33.jpg',shape:'mini',chart:'mukh',c:'#f2c6d2',a:'#c9728b',order:330,status:'ظاهر',custom:'لا'}];
+ {code:'SM 33',brand:'mini',col:'المخورات',name:'',desc:'مخورة قطن مطرزة، قطعة وحدة متوفرة بهذا المقاس.',price:6.5,sale:5.5,sizes:'30',readyStock:'30',one:'نعم',colors:'نفس لون الصورة',imgs:'img/sm33.jpg',shape:'mini',chart:'mukh',c:'#f2c6d2',a:'#c9728b',order:330,status:'ظاهر',custom:'لا'},
+ {code:'SR 01',desc:'سروال أبيض بخصر مطاط، وأطرافه دانتيل.',price:2.5,sizes:'16,18',readyStock:'16, 18',colors:'أبيض',imgs:'img/sr01-1.jpg,img/sr01-2.jpg',order:10,shape:'pants',chart:'sarw',c:'#f2c6d2',a:'#c9728b',status:'ظاهر',custom:'لا',one:'نعم',col:'السراويل',brand:'mini',name:''},
+ {code:'SR 02',desc:'سروال أبيض بخصر مطاط، وأطرافه مطرزة بخيط ذهبي وفصوص، وفيه سحّاب.',price:4,sizes:'16',readyStock:'16',colors:'أبيض بتطريز ذهبي',imgs:'img/sr02-1.jpg',order:20,shape:'pants',chart:'sarw',c:'#f2c6d2',a:'#c9728b',status:'ظاهر',custom:'لا',one:'نعم',col:'السراويل',brand:'mini',name:''},
+ {code:'SR 03',desc:'سروال أبيض بخصر مطاط، وأطرافه مطرزة بخيط فضي وفصوص، وفيه سحّاب.',price:4,sizes:'20',readyStock:'20',colors:'أبيض بتطريز فضي',imgs:'img/sr03-1.jpg',order:30,shape:'pants',chart:'sarw',c:'#f2c6d2',a:'#c9728b',status:'ظاهر',custom:'لا',one:'نعم',col:'السراويل',brand:'mini',name:''},
+ {code:'SR 04',desc:'سروال أبيض بخصر مطاط، وأطرافه تلي ذهبي، وفيه سحّاب.',price:5,sizes:'12',readyStock:'12',colors:'أبيض بتلي ذهبي',imgs:'img/sr04-1.jpg',order:40,shape:'pants',chart:'sarw',c:'#f2c6d2',a:'#c9728b',status:'ظاهر',custom:'لا',one:'نعم',col:'السراويل',brand:'mini',name:''},
+ {code:'SR 05',desc:'سروال أبيض بخصر مطاط، وأطرافه مطرزة بخيط فضي وفصوص، وفيه سحّاب.',price:4,sizes:'14,16',readyStock:'14, 16',colors:'أبيض بتطريز فضي',imgs:'img/sr05-1.jpg',order:50,shape:'pants',chart:'sarw',c:'#f2c6d2',a:'#c9728b',status:'ظاهر',custom:'لا',one:'نعم',col:'السراويل',brand:'mini',name:''},
+ {code:'SR 06',desc:'سروال أبيض بخصر مطاط، وأطرافه دانتيل مرصّع بالفصوص.',price:3,sizes:'16,18',readyStock:'16, 18',colors:'أبيض بدانتيل وفصوص',imgs:'img/sr06-1.jpg',order:60,shape:'pants',chart:'sarw',c:'#f2c6d2',a:'#c9728b',status:'ظاهر',custom:'لا',one:'نعم',col:'السراويل',brand:'mini',name:''}];
 let CH = {
  wear:{title:'شارت مقاسات سديل وير',cols:['المقاس','الكتف','الصدر','الخصر','الورك','طول اللبسة','طول الكم','عرض الكم'],rows:[['50','14','19','18','21','50','21','6'],['52','14.5','20','19','22','52','21.5','6.5'],['54','15','21','20','23','54','22','6.5'],['56','15.5','22','21','24','56','22.5','7'],['58','16','23','22','25','58','23','7'],['60','16.5','24','23','26','60','23.5','7.5']],unit:'بالإنش، والقياس من جهة وحدة واللبسة مفرودة · قياسات تجريبية'},
  mukh:{title:'دليل مقاسات المخورات (بالإنش)',cols:['المقاس','العمر التقريبي'],rows:[['14','من الولادة إلى 3 شهور'],['16','من 3 إلى 6 شهور'],['18','من 6 إلى 9 شهور'],['20','من 9 شهور إلى سنة'],['22','من سنة إلى سنة ونص'],['24','من سنة ونص إلى سنتين'],['26','من سنتين إلى 3 سنوات'],['28','من 3 إلى 3.5 سنوات'],['30','من 3.5 إلى 4 سنوات'],['32','من 4 إلى 4.5 سنوات'],['34','من 4.5 إلى 5 سنوات']],unit:'⚠️ العمر تقريبي فقط — يفضّل اختيار المقاس حسب طول الطفلة من الكتف إلى جوزة القدم'},
@@ -267,7 +274,7 @@ const optsOf=p=>String(p.opts||'').split('|').map(x=>{const k=x.lastIndexOf(':')
 const samePr=p=>{const o=optsOf(p);return o.length&&o.every(x=>x.pr===o[0].pr)};
 const minP=p=>{const o=optsOf(p);return o.length?Math.min(...o.map(x=>x.pr)):eff(p)};
 const ip=(i,p)=>i.pr!=null?i.pr:eff(p);
-const relOf=p=>list(p.rel).map(c=>P.find(x=>x.code===c)).filter(r=>r&&r.status!=='مخفي'&&r.status!=='نفد');
+const relOf=p=>(list(p.rel).length?list(p.rel).map(c=>P.find(x=>x.code===c)):p.chart==='mukh'?P.filter(x=>x.chart==='sarw'&&String(x.readyStock||'').trim()):[]).filter(r=>r&&r.status!=='مخفي'&&r.status!=='نفد');
 const imgsOf=p=>list(p.imgs).map(drive);
 const colOf=p=>COLS.find(c=>c.name===p.col&&c.brand===p.brand)||{};
 const preOf=p=>colOf(p).status==='طلب مسبق';
@@ -315,7 +322,7 @@ function render(){
  const cs=COLS.filter(c=>c.brand===brand&&c.status!=='مخفي').sort((x,y)=>x.order-y.order);
  document.body.dataset.b=brand;$('#hlogo').src='img/brand/logo-'+brand+'.png';$('#secTitle').innerHTML=`<img class="tagimg" src="img/brand/tag-${brand}.png" alt="${brand==='wear'?'سديل وير — لكِ بكُل تفاصيلها':'سديل ميني — أناقة صغيرة تُشبهها'}">`;
  $('#chips').innerHTML=['الكل',...cs.map(c=>c.name)].map(n=>`<button class="chip" aria-pressed="${n===col}" data-c="${esc(n)}">${esc(n)}</button>`).join('');
- let html=brand==='mini'?`<div class="gband pre"><b>🏷️ تصفية المخورات · ${omr(5.5)} بدل ${omr(6.5)}</b><span>على كل المخورات المتوفرة للتسليم الفوري، لين نفاذ الكمية. كل قطعة متوفرة منها حبة وحدة بس. المخورات قطن، وأول غسلة لازم تكون باليد.</span></div><div class="gband"><b>🎁💐 هدية المولود من سديل ميني</b><span>نرتّب المخورات والسراويل مع ورد ونغلّفها، ونوصلها للمستلم مباشرة داخل محافظة مسقط. التغليف يبدأ من ${omr(S.giftWrap)} غير شامل سعر القطع، والتوصيل بمندوب خاص ${omr(S.giftFee)}. اختاري القطع وفعّلي «أرسليها هدية» في السلة.</span></div>`:'';
+ let html=brand==='mini'?`<div class="gband pre"><b>🏷️ تصفية المخورات · ${omr(5.5)} بدل ${omr(6.5)}</b><span>على كل المخورات المتوفرة للتسليم الفوري، لين نفاذ الكمية. كل قطعة متوفرة منها حبة وحدة بس. المخورات قطن، وأول غسلة لازم تكون باليد.</span></div>${S.bundle?`<div class="gband"><b>👶🏻 كمّلي الطقم</b><span>اطلبي مخورة مع سروال، وينقص عنك ${omr(S.bundle)} على كل طقم تلقائيًا في السلة.</span></div>`:''}<div class="gband"><b>🎁💐 هدية المولود من سديل ميني</b><span>نرتّب المخورات والسراويل مع ورد ونغلّفها، ونوصلها للمستلم مباشرة داخل محافظة مسقط. التغليف يبدأ من ${omr(S.giftWrap)} غير شامل سعر القطع، والتوصيل بمندوب خاص ${omr(S.giftFee)}. اختاري القطع وفعّلي «أرسليها هدية» في السلة.</span></div>`:'';
  const show=col==='الكل'?cs:cs.filter(c=>c.name===col);
  for(const c of show){
   const items=P.filter(p=>p.brand===brand&&p.col===c.name&&p.status!=='مخفي').sort((x,y)=>x.order-y.order);
@@ -369,9 +376,11 @@ function addToCart(){const {p}=sel;
 /* ===== السلة والطلب ===== */
 function totals(){let sub=0;for(const i of cart){const p=P.find(x=>x.code===i.code);if(p)sub+=ip(i,p)*i.q}
  let d=0;if(disc){d=disc.type==='نسبة'?sub*num(disc.val)/100:num(disc.val);if(sub<num(disc.min))d=0;d=Math.min(d,sub)}
+ let nm=0,ns=0;for(const i of cart){const p=P.find(x=>x.code===i.code);if(!p)continue;if(p.chart==='mukh')nm+=i.q;else if(p.chart==='sarw')ns+=i.q}
+ const bd=Math.min(Math.min(nm,ns)*num(S.bundle),Math.max(0,sub-d));
  const dm=document.querySelector('input[name=dm]:checked')?.value||dmSel;const g=isGift();
  const fee=!cart.length?0:g?S.giftFee:(dm==='office'?S.feeOffice:S.feeDoor);const wrap=g?S.giftWrap:0;
- return {sub,d,fee,wrap,tot:sub-d+fee+wrap};}
+ return {sub,d,bd,fee,wrap,tot:sub-d-bd+fee+wrap};}
 const giftOK=()=>cart.some(i=>P.find(x=>x.code===i.code)?.brand==='mini');
 const isGift=()=>F.gift&&giftOK();
 function openCart(){
@@ -402,7 +411,7 @@ function openCart(){
  ${cart.some(i=>{const p=P.find(x=>x.code===i.code);return p&&isCotton(p)})?`<div class="care"><b>🧺 قبل لا ترسلي الطلب</b>${esc(CARE)}</div>`:''}
  <div class="lbl">طريقة الدفع</div><div class="pay"><label><input type="radio" name="pm" checked> <span>تحويل بنكي<small>${[['التحويل برقم الهاتف',S.bankPhone,1],['البنك',S.bank,0],['الاسم',S.bankName,0],['رقم الحساب',S.bankAcc,1],['IBAN',S.bankIban,1]].filter(r=>r[1]).map(r=>`<span class="bk"><span>${r[0]}</span><b dir="ltr">${esc(r[1])}</b>${r[2]?`<button type="button" class="cp" data-cp="${esc(r[1])}">نسخ</button>`:''}</span>`).join('')}</small></span></label><label style="opacity:.5"><input type="radio" name="pm" disabled> <span>الدفع بالبطاقة (ثواني)<small>قريبًا</small></span></label></div>
  <label class="fl">صورة إيصال التحويل<span class="upl"><input type="file" id="f_rc" accept="image/*"><span id="rcTxt">${rcData?'✓ تم إرفاق الإيصال · تغيير':'📎 ارفعي صورة الإيصال (سكرين شوت)'}</span></span></label>${rcData?`<img src="${rcData}" alt="" class="rcprev">`:''}
- <div class="sum"><div><span>المجموع</span><span>${omr(t.sub)}</span></div>${t.d?`<div><span>الخصم (${esc(disc.code)})</span><span>−${omr(t.d)}</span></div>`:''}${t.wrap?`<div><span>تغليف الهدية مع الورد (يبدأ من)</span><span>${omr(t.wrap)}</span></div>`:''}<div><span>التوصيل (${isGift()?'هدية داخل مسقط':dmSel==='office'?'مكتب '+esc(S.courier):'باب البيت'})</span><span>${omr(t.fee)}</span></div><div class="tot"><span>الإجمالي${t.wrap?' (يبدأ من)':''}</span><span>${omr(t.tot)}</span></div></div>
+ <div class="sum"><div><span>المجموع</span><span>${omr(t.sub)}</span></div>${t.d?`<div><span>الخصم (${esc(disc.code)})</span><span>−${omr(t.d)}</span></div>`:''}${t.bd?`<div><span>خصم الطقم (مخورة + سروال)</span><span>−${omr(t.bd)}</span></div>`:''}${t.wrap?`<div><span>تغليف الهدية مع الورد (يبدأ من)</span><span>${omr(t.wrap)}</span></div>`:''}<div><span>التوصيل (${isGift()?'هدية داخل مسقط':dmSel==='office'?'مكتب '+esc(S.courier):'باب البيت'})</span><span>${omr(t.fee)}</span></div><div class="tot"><span>الإجمالي${t.wrap?' (يبدأ من)':''}</span><span>${omr(t.tot)}</span></div></div>
  <label class="chk pol"><input type="checkbox" id="f_pol" ${polOK?'checked':''}> <span><b>سياسة الاسترجاع والاستبدال</b><small>${esc(POLICY)}</small><small style="color:var(--ink);font-weight:700;margin-top:4px">قرأت السياسة وأوافق عليها</small></span></label>
  <button type="button" class="cta" id="send">تأكيد الطلب</button><div class="err" id="cerr"></div>
  <p class="note">بعد التأكيد يوصلنا طلبك مباشرة، ونتواصل معك بعد التحقق من التحويل.</p></div>`;
@@ -440,7 +449,7 @@ function orderObj(){const t=totals(),g=isGift();
  const items=cart.map(i=>{const p=P.find(x=>x.code===i.code)||{};const ag=ageOf(p,i.size);return {code:i.code,size:!i.size?'قطعة':i.m||String(i.size).startsWith('مقاس')?i.size:'مقاس '+i.size+(ag?` إنش (${ag})`:''),opt:i.opt||'',color:i.color,q:i.q,price:ip(i,p)*i.q,ready:i.ready?i.rs:'',m:i.m?MEAS.map((n,j)=>n+' '+i.m[j]).join('، ')+' | '+mLink(i,p):'',when:delivTxt(p,i)}});
  return {no,name:F.n.trim(),phone:F.p1,phone2:F.p3,wilayat:g?F.rw:F.w,address:g?F.ra:F.ad,
   delivery:g?`هدية داخل مسقط — المستلم: ${F.rn} ${F.rp}${F.rd?' · موعد '+F.rd:''}${F.gm?' · كرت: '+F.gm:''}`:`${S.courier} — ${dmSel==='office'?'استلام من المكتب':'باب البيت'}`,
-  items,sub:t.sub,discount:t.d?`${disc.code} −${t.d}`:'',fee:t.fee,wrap:t.wrap||0,total:t.tot,notes:F.note||'',receipt:rcData,policy:'وافقت',cotton:cart.some(i=>{const p=P.find(x=>x.code===i.code);return p&&isCotton(p)})?'تم التنبيه':''}}
+  items,sub:t.sub,discount:[t.d?`${disc.code} −${t.d}`:'',t.bd?`طقم −${t.bd}`:''].filter(Boolean).join(' · '),fee:t.fee,wrap:t.wrap||0,total:t.tot,notes:F.note||'',receipt:rcData,policy:'وافقت',cotton:cart.some(i=>{const p=P.find(x=>x.code===i.code);return p&&isCotton(p)})?'تم التنبيه':''}}
 async function placeOrder(){const b=$('#send');b.disabled=true;b.textContent='جاري الإرسال…';const o=orderObj();let sent=false;
  if(SCRIPT_URL){try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(o)});sent=true}catch(e){}}
  if(SCRIPT_URL&&!sent){b.disabled=false;b.textContent='تأكيد الطلب';$('#cerr').textContent='ما قدرنا نرسل الطلب، تأكدي من الإنترنت وحاولي مرة ثانية';return}
@@ -498,7 +507,7 @@ async function load(){if(!SHEET_ID)return;try{
  COLS=co.map(r=>({brand:r['القسم']==='ميني'?'mini':'wear',name:r['اسم الكولكشن'],order:num(r['الترتيب']),status:r['الحالة'],end:r['آخر موعد'],note:r['ملاحظة الطلب المسبق']||r['ملاحظة']}));
  CODES=cd.map(r=>({code:r['الكود'],type:r['النوع'],val:r['القيمة'],end:r['ينتهي في'],min:r['الحد الأدنى'],on:r['فعّال']}));
  const g=k=>st.find(r=>r['الإعداد']===k)?.['القيمة'];
- S={...S,whatsapp:g('رقم الواتساب')||S.whatsapp,feeOffice:num(g('توصيل المكتب')??S.feeOffice),feeDoor:num(g('توصيل باب البيت')??S.feeDoor),courier:g('شركة التوصيل')||S.courier,giftWrap:num(g('تغليف الهدية')??S.giftWrap),giftFee:num(g('توصيل الهدية')??S.giftFee),ribbon:g('شريط الإعلان')||S.ribbon,bank:g('البنك')||S.bank,bankName:g('اسم صاحب الحساب')||S.bankName,bankPhone:g('رقم التحويل بالهاتف')||S.bankPhone,bankAcc:g('رقم الحساب')||S.bankAcc,bankIban:g('IBAN')||S.bankIban,prep:g('مدة التسليم الفوري')||S.prep,custom:g('مدة التفصيل')||S.custom,site:g('رابط الموقع')||S.site};
+ S={...S,whatsapp:g('رقم الواتساب')||S.whatsapp,feeOffice:num(g('توصيل المكتب')??S.feeOffice),feeDoor:num(g('توصيل باب البيت')??S.feeDoor),courier:g('شركة التوصيل')||S.courier,giftWrap:num(g('تغليف الهدية')??S.giftWrap),giftFee:num(g('توصيل الهدية')??S.giftFee),ribbon:g('شريط الإعلان')||S.ribbon,bank:g('البنك')||S.bank,bankName:g('اسم صاحب الحساب')||S.bankName,bankPhone:g('رقم التحويل بالهاتف')||S.bankPhone,bankAcc:g('رقم الحساب')||S.bankAcc,bankIban:g('IBAN')||S.bankIban,prep:g('مدة التسليم الفوري')||S.prep,custom:g('مدة التفصيل')||S.custom,site:g('رابط الموقع')||S.site,bundle:num(g('خصم الطقم')??S.bundle)};
  const toCh=(rows,unit)=>rows.length?{cols:Object.keys(rows[0]),rows:rows.map(r=>Object.values(r)),unit}:null;
  for(const [k,rows] of [['wear',cw],['mukh',cm],['sarw',cs]]){const n=toCh(rows,CH[k].unit);if(n)CH[k]={...CH[k],cols:n.cols,rows:n.rows}}
  REVIEWS=rv.map(r=>({name:r['الاسم'],text:r['الرأي'],img:r['الصورة'],line:r['القسم'],status:r['الحالة']}));renderRevs();
