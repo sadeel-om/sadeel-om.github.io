@@ -309,7 +309,7 @@ function fitsAge(p,a){const ch=chartOf(p),sz=ch==='mukh'?a[1]:ch==='sarw'?a[2]:n
 const oneLeft=p=>p.one==='نعم'?uq(list(p.readyStock)).filter(z=>readyLeft(p,z)):null;
 const oneOut=p=>p.one==='نعم'&&!list(p.readyStock).length;
 const leftOf=(p,z)=>list(p.readyStock).filter(x=>x===z).length-cart.filter(i=>i.code===p.code&&i.ready&&(i.rs===z||i.size===('مقاس '+z+' جاهز'))).length;
-function stockTxt(p,z){if(z){const n=Math.max(0,leftOf(p,z));return n>1?'متوفر '+n+' قطع من هالمقاس':n===1?'آخر قطعة من هالمقاس':'نفدت من هالمقاس'}const n=list(p.readyStock).length;return n>1?'متوفر '+n+' قطع':'قطعة وحدة متوفرة'}
+function stockTxt(p,z){if(z){const n=Math.max(0,leftOf(p,z));return n>1?'متوفر '+n+(n>10?' قطعة':' قطع')+' من هالمقاس':n===1?'آخر قطعة من هالمقاس':'نفدت من هالمقاس'}const n=list(p.readyStock).length;return n>1?'متوفر '+n+(n>10?' قطعة':' قطع'):'قطعة وحدة متوفرة'}
 const POLICY='يُقبل الاستبدال فقط في حال وجود خطأ من جانبنا. وعند الاسترجاع، يُردّ ثمن المنتج دون رسوم التوصيل.';
 let polOK=false,rcData='',placed=null;
 const CARE='القماش قطن، وممكن يتغير المقاس شوي بعد أول غسلة، فخذي هذا بعين الاعتبار وأنتِ تختاري المقاس. أول غسلة لازم تكون باليد.';
