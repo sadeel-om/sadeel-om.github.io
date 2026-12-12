@@ -118,7 +118,7 @@ a{color:var(--roseD)}
 <div id="loginView" class="login">
   <div class="card grid">
     <div class="logo">سديل <small>لوحة التحكم</small></div>
-    <div class="field"><label for="pass">كلمة السر</label><input id="pass" type="password" autocomplete="current-password"></div>
+    <div class="field"><label for="pass">كلمة السر</label><div style="display:flex;gap:6px"><input id="pass" type="password" autocomplete="current-password" autocapitalize="none" autocorrect="off" spellcheck="false" style="flex:1"><button type="button" class="btn sec sm" id="showPass" aria-label="إظهار كلمة السر">👁</button></div></div>
     <button class="btn" id="loginBtn" type="button">دخول</button>
     <p class="mut" id="loginMsg" style="margin:0"></p>
   </div>
@@ -286,8 +286,11 @@ async function login(p) {
   $('#loginView').hidden = true; $('#app').hidden = false;
   await reload();
 }
-$('#loginBtn').onclick = () => login($('#pass').value.trim());
-$('#pass').onkeydown = e => { if (e.key === 'Enter') login($('#pass').value.trim()); };
+// الجوال أحيانًا يكتب الأرقام عربية (١٢٣) أو يكبّر أول حرف
+const passVal = () => $('#pass').value.trim().replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+$('#showPass').onclick = () => { const i = $('#pass'); i.type = i.type === 'password' ? 'text' : 'password'; };
+$('#loginBtn').onclick = () => login(passVal());
+$('#pass').onkeydown = e => { if (e.key === 'Enter') login(passVal()); };
 $('#logout').onclick = () => { store.del('sadeelPass'); location.reload(); };
 $('#refresh').onclick = () => reload();
 
