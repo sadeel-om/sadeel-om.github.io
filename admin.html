@@ -132,6 +132,7 @@ a{color:var(--roseD)}
 .wadlg .box{background:#fff;width:min(560px,100%);border-radius:20px 20px 0 0;padding:18px;display:grid;gap:10px;max-height:92vh;overflow:auto}
 @media(min-width:700px){.wadlg{align-items:center}.wadlg .box{border-radius:20px}}
 .wadlg textarea{width:100%;min-height:230px;border:1px solid var(--line);border-radius:12px;padding:10px;font:inherit;line-height:1.6}
+.tbl{width:100%;border-collapse:collapse}.tbl th,.tbl td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -252,6 +253,13 @@ a{color:var(--roseD)}
         <div class="card grid"><h3>المبيعات حسب الشهر</h3><div id="byMonth" class="grid"></div></div>
       </div>
       <p class="mut" style="margin:0">الأرقام من الطلبات اللي وصلت عن طريق الموقع، بدون الطلبات الملغية.</p>
+      <div class="card grid" id="profitBox">
+        <div class="row between"><h3 style="margin:0">💰 ربحج الحقيقي</h3>
+          <select id="pper" aria-label="الفترة"><option value="month">هالشهر</option><option value="30">آخر 30 يوم</option><option value="0">من البداية</option></select></div>
+        <div class="stats" id="pkpis"></div>
+        <div style="overflow-x:auto"><table class="tbl" id="ptable"></table></div>
+        <p class="mut" style="margin:0" id="pnote"></p>
+      </div>
     </section>
   </main>
 </div>
@@ -349,7 +357,7 @@ async function reload() {
   if (!r) return;
   D = r; renderAll();
 }
-function renderAll() { renderOrders(); renderStock(); renderAddCollections(); renderSales(); renderCarts(); renderDemand(); }
+function renderAll() { renderOrders(); renderStock(); renderAddCollections(); renderSales(); renderProfit(); renderCarts(); renderDemand(); }
 
 /* ---------- التبويبات ---------- */
 document.querySelectorAll('.tab').forEach(b => b.onclick = () => {
@@ -884,6 +892,45 @@ function renderSales() {
   const bm = {}; live.forEach(o => { const k = ym(o.date); bm[k] = (bm[k] || 0) + num(o.total) - num(o.fee); });
   bars($('#byMonth'), Object.entries(bm).sort().map(([k, v]) => [k, Math.round(v * 10) / 10]), ' ر.ع');
 }
+
+/* ---------- الربح الحقيقي ---------- */
+// الربح = (إجمالي الطلب − رسوم التوصيل اللي دفعتها الزبونة) − تكلفة القطع − التوصيل المجاني اللي دفعتيه أنتِ
+function lineCost(i) {
+  const list = (D.costs || {})[i.code];
+  if (!list || !list.length) return null;
+  const det = i.details.join(' ');
+  const hit = list.find(c => c.opt && det.indexOf(c.opt) >= 0) || list[0];
+  return hit.cost * i.q;
+}
+function renderProfit() {
+  const per = $('#pper').value, now = new Date();
+  const from = per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : per === '0' ? new Date(0) : new Date(Date.now() - 30 * 86400000);
+  const done = D.orders.filter(o => o.status !== 'ملغي' && o.status !== 'جديد' && new Date(o.date) >= from);
+  let rev = 0, cogs = 0, ship = 0; const missing = {}, by = {};
+  done.forEach(o => {
+    const fee = num(o.fee), gift = /هدية/.test(String(o.delivery));
+    rev += num(o.total) - fee;
+    if (!fee && !gift) ship += /مكتب/.test(String(o.delivery)) ? 1 : 2;   // توصيل مجاني: أنتِ تدفعيه لجيناكم
+    const its = orderItems(o);
+    const gross = its.reduce((a, i) => a + i.price, 0) || 1, net = num(o.total) - fee;
+    its.forEach(i => {
+      const c = lineCost(i), r = i.price * net / gross;   // نوزّع الخصومات على القطع بالنسبة
+      const b = by[i.code] = by[i.code] || { q: 0, rev: 0, cost: 0, known: true };
+      b.q += i.q; b.rev += r;
+      if (c === null) { missing[i.code] = 1; b.known = false; } else { b.cost += c; cogs += c; }
+    });
+  });
+  const profit = rev - cogs - ship, pct = rev ? Math.round(profit / rev * 100) : 0;
+  $('#pkpis').innerHTML = [['المبيعات (بدون التوصيل)', omr(rev)], ['تكلفة القطع', omr(cogs)], ['توصيل مجاني دفعتيه', omr(ship)], ['صافي الربح', omr(profit), pct]]
+    .map(([k, v, x]) => `<div class="card stat"><span class="mut">${k}</span><b>${v} ر.ع${x !== undefined ? ` <small class="mut">(${x}٪)</small>` : ''}</b></div>`).join('');
+  const rows = Object.entries(by).sort((a, b) => (b[1].rev - b[1].cost) - (a[1].rev - a[1].cost));
+  $('#ptable').innerHTML = rows.length ? `<thead><tr><th>القطعة</th><th>العدد</th><th>المبيعات</th><th>التكلفة</th><th>الربح</th></tr></thead><tbody>${rows.map(([c, b]) =>
+    `<tr><td dir="ltr" style="text-align:right">${esc(c)}</td><td>${b.q}</td><td>${omr(b.rev)}</td><td>${b.known ? omr(b.cost) : '<span style="color:var(--bad)">ناقصة</span>'}</td><td><b>${b.known ? omr(b.rev - b.cost) : '—'}</b></td></tr>`).join('')}</tbody>` : '<tbody><tr><td class="mut">ما فيه طلبات مؤكدة في هالفترة</td></tr></tbody>';
+  const miss = Object.keys(missing);
+  $('#pnote').innerHTML = 'تنحسب الطلبات المؤكدة وما بعدها، بدون «جديد» و«ملغي». الخصومات والعروض موزعة على القطع.' +
+    (miss.length ? `<br><b style="color:var(--bad)">⚠️ ما لقيت تكلفة: ${miss.map(esc).join('، ')}</b>. زيديها في تبويب «التكاليف» في ملف سديل - خاص، أو قولي لـClaude.` : '');
+}
+$('#pper').onchange = renderProfit;
 
 /* ---------- وش يدورون ---------- */
 const AGES = [['من الولادة لـ3 شهور', ['14'], ['12']], ['من 3 لـ6 شهور', ['16'], ['14']], ['من 6 لـ9 شهور', ['18'], ['16']], ['من 9 لـ12 شهر', ['20'], ['18']], ['من سنة لـسنة ونص', ['22'], ['20']], ['من سنة ونص لـسنتين', ['24'], ['22']], ['من سنتين لـ3 سنوات', ['26'], ['24']], ['من 3 لـ4 سنوات', ['28', '30'], ['26']], ['من 4 لـ5 سنوات', ['32', '34'], ['28']]];
