@@ -97,6 +97,27 @@ a{color:var(--roseD)}
   .ps-tot b{font-size:16px}
   .ps-foot{margin-top:14px;border-top:1px dashed #999;padding-top:6px;font-size:12px;display:flex;justify-content:space-between}
   tr{break-inside:avoid}
+  .lpg{display:grid;grid-template-columns:105mm 105mm;grid-template-rows:148.5mm 148.5mm;width:210mm;height:297mm;break-after:page;page-break-after:always;overflow:hidden}
+  .lpg:last-child{break-after:auto;page-break-after:auto}
+  .lpg .lb{border:1px dashed #bbb}
+  .lbls.thermal .lb{width:100mm;height:150mm;break-after:page;page-break-after:always}
+  .lbls.thermal .lb:last-child{break-after:auto;page-break-after:auto}
+  .lb{box-sizing:border-box;padding:6mm;overflow:hidden;display:flex;flex-direction:column;gap:2.5mm;font-size:12.5px;line-height:1.45;color:#000}
+  .lb-top{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid #000;padding-bottom:2mm}
+  .lb-logo{font-family:'El Messiri',serif;font-size:26px;font-weight:700;line-height:1}
+  .lb-logo small{display:block;font-family:inherit;font-size:9px;letter-spacing:3px;font-weight:400}
+  .lb-no{text-align:left}.lb-no b{font-size:19px;display:block}
+  .lb-bar{text-align:center}.lb-bar svg{width:100%;height:13mm}
+  .lb-box{border:1.5px solid #000;border-radius:3mm;padding:2.5mm 3mm}
+  .lb-k{font-size:10px;font-weight:700;letter-spacing:.5px;color:#333}
+  .lb-to b.nm{font-size:19px;display:block}
+  .lb-to .ph{font-size:17px;font-weight:700;direction:ltr;text-align:right}
+  .lb-tag{display:inline-block;border:1.5px solid #000;border-radius:2mm;padding:.5mm 2mm;font-weight:700;margin-top:1mm}
+  .lb-tag.dark{background:#000;color:#fff}
+  .lb-row{display:flex;justify-content:space-between;gap:2mm;flex-wrap:wrap}
+  .lb-awb{border:1.5px dashed #000;border-radius:2mm;padding:2mm 3mm;font-weight:700}
+  .lb-awb span{direction:ltr;display:inline-block;font-size:15px}
+  .lb-items{font-size:10.5px;color:#222}
 }
 @media (max-width:560px){.wrap{padding:12px}.cols{grid-template-columns:1fr}.logo{font-size:22px}}
 .pill[data-cs="متروكة"]{background:var(--badL);color:var(--bad)}
@@ -148,6 +169,7 @@ a{color:var(--roseD)}
       <div class="row">
         <input type="search" id="oq" placeholder="ابحثي بالاسم أو الرقم أو الهاتف" style="flex:1;min-width:200px">
         <button type="button" class="btn sec" id="printAll">طباعة الطلبات المعروضة</button>
+        <button type="button" class="btn sec" id="labelsAll">🏷️ بوالص الطلبات المعروضة</button>
       </div>
       <div class="row" id="ofilters"></div>
       <div class="cols" id="olist"></div>
@@ -237,6 +259,13 @@ a{color:var(--roseD)}
 <div id="printArea" aria-hidden="true"></div>
 <div class="busy" id="busy">جاري التحميل…</div>
 <div class="toast" id="toast" role="status"></div>
+<div class="wadlg" id="lblDlg" role="dialog" aria-modal="true" aria-labelledby="lblT"><div class="box">
+  <div class="row between"><h3 id="lblT" style="margin:0">طباعة <span id="lblN"></span></h3><button type="button" class="btn sec sm" onclick="document.getElementById('lblDlg').classList.remove('on')">إغلاق</button></div>
+  <label class="row" style="gap:8px"><input type="radio" name="lsz" value="a4"> <span><b>ورق A4 عادي</b><br><span class="mut">4 بوالص في الورقة، تقصينها على الخط المنقط</span></span></label>
+  <label class="row" style="gap:8px"><input type="radio" name="lsz" value="thermal"> <span><b>طابعة ملصقات 10×15 سم</b><br><span class="mut">كل بوليصة ملصق لحاله</span></span></label>
+  <button type="button" class="btn" id="lblGo">🖨️ اطبعي</button>
+  <p class="mut" style="margin:0">في نافذة الطباعة خلي الهوامش «بدون» (None) والمقياس 100٪.</p>
+</div></div>
 <div class="wadlg" id="wadlg" role="dialog" aria-modal="true" aria-labelledby="waT"><div class="box">
   <div class="row between"><h3 id="waT" style="margin:0">رسالة واتساب</h3><button type="button" class="btn sec sm" id="waX">إغلاق</button></div>
   <div class="mut" id="waTo"></div>
@@ -262,12 +291,33 @@ const norm = c => String(c).replace(/\s+/g, '').toUpperCase();
 function toast(msg, err) { const t = $('#toast'); t.textContent = msg; t.className = 'toast' + (err ? ' err' : ''); t.style.display = 'block'; clearTimeout(t._h); t._h = setTimeout(() => t.style.display = 'none', err ? 6000 : 3000); }
 function busy(on, msg) { const b = $('#busy'); b.textContent = msg || 'جاري التحميل…'; b.style.display = on ? 'flex' : 'none'; }
 
+
+/* إرسال احتياطي: بعض الجوالات (آيفون خصوصًا) ترفض قراءة رد السكربت بـ fetch،
+   فنرسل نفس الطلب من إطار مخفي، والسكربت يرد برسالة للصفحة */
+function framePost(url,obj,wantReply){return new Promise((res,rej)=>{
+ const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),nm='sf_'+id;
+ const ifr=document.createElement('iframe');ifr.name=nm;ifr.setAttribute('aria-hidden','true');ifr.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';
+ const f=document.createElement('form');f.method='POST';f.action=url;f.target=nm;f.enctype='text/plain';f.acceptCharset='UTF-8';f.style.display='none';
+ const body=JSON.stringify(Object.assign({},obj,{frame:id}));const inp=document.createElement('input');inp.type='hidden';inp.name=body.slice(0,-1)+',"_":"';inp.value='"}';f.appendChild(inp);
+ let sent=false;const end=()=>{clearTimeout(tm);removeEventListener('message',on);setTimeout(()=>{ifr.remove();f.remove()},2000)};
+ const on=e=>{if(e.data&&e.data.sadeel===id){end();res(e.data.data)}};
+ ifr.onload=()=>{if(!sent)return;let same=true;try{void ifr.contentWindow.location.href}catch(x){same=false}if(!same&&!wantReply){end();res({ok:true})}};
+ const tm=setTimeout(()=>{end();rej(new Error('timeout'))},90000);
+ addEventListener('message',on);document.body.appendChild(ifr);document.body.appendChild(f);setTimeout(()=>{sent=true;f.submit()},0)})}
+async function postJSON(url,obj){let r;try{r=await fetch(url,{method:'POST',body:JSON.stringify(obj)})}catch(e){return framePost(url,obj,true)}
+ const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error('bad')}}
 async function api(action, data) {
-  let res;
-  try { res = await fetch(API, { method: 'POST', body: JSON.stringify(Object.assign({ admin: 1, pass: PASS, action }, data || {})) }); }
-  catch (e) { throw new Error('ما قدرت أوصل للسكربت. تأكدي من الإنترنت وجربي مرة ثانية.'); }
-  const txt = await res.text();
-  let j; try { j = JSON.parse(txt); } catch (e) { throw new Error('السكربت ما رد صح. تأكدي إنج نشرتي النسخة الجديدة.'); }
+  const payload = Object.assign({ admin: 1, pass: PASS, action }, data || {});
+  let res, j;
+  try { res = await fetch(API, { method: 'POST', body: JSON.stringify(payload) }); }
+  catch (e) {
+    try { j = await framePost(API, payload, true); }
+    catch (e2) { throw new Error('ما قدرت أوصل للسكربت. تأكدي من الإنترنت وجربي مرة ثانية.'); }
+  }
+  if (!j) {
+    const txt = await res.text();
+    try { j = JSON.parse(txt); } catch (e) { throw new Error('السكربت ما رد صح. تأكدي إنج نشرتي النسخة الجديدة.'); }
+  }
   if (!j.ok) throw new Error(j.error || 'صار خطأ');
   return j;
 }
@@ -350,7 +400,8 @@ function renderOrders() {
           <button type="button" class="btn sm o-add">زيدي</button>
         </div>
       </div>
-      <div class="row"><button type="button" class="btn wa sm o-msg">📲 رسالة «${esc(o.status)}» للزبونة</button><button type="button" class="btn sec sm o-print">طباعة الطلب</button></div>
+      <div class="row"><input class="o-awb" dir="ltr" placeholder="رقم بوليصة جيناكم" value="${esc(o.awb || '')}" style="flex:1;min-width:150px" aria-label="رقم البوليصة"><button type="button" class="btn sec sm o-awbsave">حفظ الرقم</button></div>
+      <div class="row"><button type="button" class="btn wa sm o-msg">📲 رسالة «${esc(o.status)}» للزبونة</button><button type="button" class="btn sec sm o-print">طباعة الطلب</button><button type="button" class="btn sec sm o-label">🏷️ البوليصة</button></div>
     </article>`;
   }).join('');
 
@@ -379,6 +430,12 @@ function renderOrders() {
       if (r) { toast(`انضافت. الزبونة تحول ${omr(r.extra)} ر.ع زيادة` + (r.bundle ? ` (بعد خصم الطقم ${omr(-r.bundle)})` : '')); await reload(); }
     };
     el.querySelector('.o-print').onclick = () => printOrders([o]);
+    el.querySelector('.o-label').onclick = () => printLabels([o]);
+    el.querySelector('.o-awbsave').onclick = async () => {
+      const v = el.querySelector('.o-awb').value.trim();
+      const r = await run('جاري الحفظ…', () => api('setAwb', { row: o.row, awb: v }));
+      if (r) { toast(v ? 'انحفظ رقم البوليصة' : 'انمسح رقم البوليصة'); await reload(); }
+    };
     el.querySelector('.o-msg').onclick = () => statusMsg(o);
   });
 }
@@ -392,6 +449,7 @@ function waOpen(phone, name, msg) {
 }
 function waClose() { $('#wadlg').classList.remove('on'); }
 $('#waX').onclick = waClose;
+$('#lblGo').onclick = () => doPrintLabels();
 $('#wadlg').onclick = e => { if (e.target.id === 'wadlg') waClose(); };
 document.addEventListener('keydown', e => { if (e.key === 'Escape') waClose(); });
 $('#waGo').onclick = () => { window.open(waLink(waPhone) + '?text=' + encodeURIComponent($('#waMsg').value), '_blank', 'noopener'); waClose(); };
@@ -421,7 +479,8 @@ async function statusMsg(o) {
       hasMukh ? 'ملاحظة: المخورات من القطن، فيُفضَّل غسلها أول مرة باليد، وقد يتغير المقاس قليلًا بعد الغسل.' : '', codeTxt, track],
     'عند الخياط': [hi, `طلبكِ رقم ${no} الآن عند الخياط، ونعمل على تجهيزه بعناية حسب مقاساتكِ ✂️`, 'سنخبركِ فور شحنه.', track],
     'تم الشحن': [hi, gift ? `الهدية (طلب رقم ${no}) في طريقها الآن إلى المستلم 🚚💐` : `تم شحن طلبكِ رقم ${no} مع جيناكم 🚚`,
-      gift ? '' : office ? 'سيصل إلى مكتب جيناكم الذي اخترتِه، وسيتواصلون معكِ عند وصوله.' : 'سيتواصل معكِ مندوب جيناكم قبل التوصيل.', track],
+      gift ? '' : office ? 'سيصل إلى مكتب جيناكم الذي اخترتِه، وسيتواصلون معكِ عند وصوله.' : 'سيتواصل معكِ مندوب جيناكم قبل التوصيل.',
+      o.awb ? 'رقم بوليصة الشحن: ' + o.awb : '', track],
     'تم التسليم': [hi, `نتمنى أن يكون طلبكِ رقم ${no} قد وصلكِ وأعجبكِ 🌸`, 'يسعدنا أن تشاركينا رأيكِ أو صورة للقطعة، فهذا يفرق معنا كثيرًا.', codeTxt, 'تصفحي تصاميمنا: ' + SITE_URL],
     'ملغي': [`مرحبًا ${firstName(o.name)}`, `نعتذر منكِ، تم إلغاء طلبكِ رقم ${no}.`, 'إذا كان لديكِ أي استفسار، راسلينا هنا ويسعدنا مساعدتكِ.', SITE_URL]
   };
@@ -545,6 +604,67 @@ function printOrders(list) {
   });
 }
 $('#printAll').onclick = () => printOrders(filteredOrders());
+$('#labelsAll').onclick = () => printLabels(filteredOrders());
+/* ---------- بوالص الشحن ---------- */
+// باركود Code 128 لرقم الطلب (تقدر أي ماسح باركود تقراه)
+const C128 = '212222 222122 222221 121223 121322 131222 122213 122312 132212 221213 221312 231212 112232 122132 122231 113222 123122 123221 223211 221132 221231 213212 223112 312131 311222 321122 321221 312212 322112 322211 212123 212321 232121 111323 131123 131321 112313 132113 132311 211313 231113 231311 112133 112331 132131 113123 113321 133121 313121 211331 231131 213113 213311 213131 311123 311321 331121 312113 312311 332111 314111 221411 431111 111224 111422 121124 121421 141122 141221 112214 112412 122114 122411 142112 142211 241211 221114 413111 241112 134111 111242 121142 121241 114212 124112 124211 411212 421112 421211 212141 214121 412121 111143 111341 131141 114113 114311 411113 411311 113141 114131 311141 411131 211412 211214 211232'.split(' ');
+function barcodeSvg(text) {
+  const codes = [104].concat([...String(text)].map(ch => Math.max(0, Math.min(94, ch.charCodeAt(0) - 32))));
+  let sum = 104; codes.slice(1).forEach((c, i) => sum += c * (i + 1));
+  const pats = codes.concat([sum % 103]).map(c => C128[c]).concat(['2331112']);
+  let x = 10, rects = '';
+  pats.forEach(p => [...p].forEach((w, i) => { w = +w; if (i % 2 === 0) rects += `<rect x="${x}" y="0" width="${w}" height="50"/>`; x += w; }));
+  return `<svg viewBox="0 0 ${x + 10} 50" preserveAspectRatio="none" role="img" aria-label="باركود ${esc(text)}">${rects}</svg>`;
+}
+function labelHtml(o) {
+  const no = String(o.no).replace('#', '');
+  const gift = /هدية/.test(String(o.delivery || ''));
+  const office = /مكتب/.test(String(o.delivery || ''));
+  let toName = o.name, toPhone = o.phone, toPhone2 = o.phone2, when = '';
+  if (gift) {
+    const m = String(o.delivery).match(/المستلم:\s*([^·]+)/);
+    if (m) { const t = m[1].trim(); const ph = (t.match(/[0-9٠-٩]{8,}/) || [''])[0]; toName = t.replace(ph, '').trim() || o.name; toPhone = ph || o.phone; toPhone2 = ''; }
+    const w = String(o.delivery).match(/موعد\s*([^·]+)/); when = w ? w[1].trim() : '';
+  }
+  const items = orderItems(o), n = items.reduce((a, i) => a + i.q, 0);
+  return `<div class="lb">
+    <div class="lb-top"><div class="lb-logo">سديل<small>SADEEL</small></div><div class="lb-no"><span class="lb-k">رقم الطلب</span><b dir="ltr">#${esc(no)}</b><span>${esc(fmtDay(o.date))}</span></div></div>
+    <div class="lb-bar">${barcodeSvg(no)}</div>
+    <div class="lb-box lb-to"><div class="lb-k">إلى · TO</div><b class="nm">${esc(toName)}</b>
+      <div class="ph">${esc(toPhone)}${toPhone2 ? ' / ' + esc(toPhone2) : ''}</div>
+      <div>${esc(o.wilayat || '')}${o.address ? ' — ' + esc(o.address) : ''}</div>
+      <span class="lb-tag dark">${gift ? '🎁 هدية · مندوب خاص' : office ? 'استلام من مكتب جيناكم' : 'توصيل لباب البيت'}</span>${when ? ` <span class="lb-tag">الموعد: ${esc(when)}</span>` : ''}
+    </div>
+    <div class="lb-box"><div class="lb-k">من · FROM</div><b>سديل</b> · <span dir="ltr">94441453</span> · <span dir="ltr">sadeel-om.github.io</span></div>
+    <div class="lb-row"><span class="lb-tag">عدد القطع: ${n}</span><span class="lb-tag">${gift ? 'هدية — لا يُذكر السعر' : 'مدفوع مسبقًا ✓'}</span></div>
+    <div class="lb-awb">رقم بوليصة جيناكم: <span>${o.awb ? esc(o.awb) : '..................................'}</span></div>
+    <div class="lb-items">المحتويات: ${items.map(i => `<span style="white-space:nowrap"><bdi dir="ltr">${esc(i.code)}</bdi>${i.size ? ' · ' + esc(String(i.size).replace(/^مقاس\s*/, '')) : ''}${i.q > 1 ? ' ×' + i.q : ''}</span>`).join('، ')}</div>
+  </div>`;
+}
+function printLabels(list) {
+  list = list.filter(o => o.status !== 'ملغي');
+  if (!list.length) { toast('ما فيه طلبات للبوالص', true); return; }
+  const size = store.get('labelSize') || 'a4';
+  $('#lblDlg').dataset.n = list.length; LBL = list;
+  $('#lblN').textContent = list.length === 1 ? 'بوليصة وحدة' : list.length + ' بوالص';
+  $('#lblDlg').querySelectorAll('input[name=lsz]').forEach(r => r.checked = r.value === size);
+  $('#lblDlg').classList.add('on');
+}
+let LBL = [];
+function doPrintLabels() {
+  const size = $('#lblDlg').querySelector('input[name=lsz]:checked').value;
+  store.set('labelSize', size);
+  $('#lblDlg').classList.remove('on');
+  let st = document.getElementById('pgStyle');
+  if (!st) { st = document.createElement('style'); st.id = 'pgStyle'; document.head.appendChild(st); }
+  st.textContent = size === 'thermal' ? '@media print{@page{size:100mm 150mm;margin:0}}' : '@media print{@page{size:A4;margin:0}}';
+  const H = LBL.map(labelHtml);
+  if (size === 'a4') { const pgs = []; for (let i = 0; i < H.length; i += 4) pgs.push(`<div class="lpg">${H.slice(i, i + 4).join('')}</div>`); $('#printArea').innerHTML = `<div class="lbls a4">${pgs.join('')}</div>`; }
+  else $('#printArea').innerHTML = `<div class="lbls thermal">${H.join('')}</div>`;
+  setTimeout(() => { window.print(); }, 150);
+}
+window.addEventListener('afterprint', () => { const st = document.getElementById('pgStyle'); if (st) st.textContent = ''; });
+
 
 /* ---------- المخزون ---------- */
 function imgUrl(p, w) {

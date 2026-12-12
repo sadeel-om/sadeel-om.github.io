@@ -543,7 +543,7 @@ function openCart(){
 let no=Date.now().toString().slice(-6);
 async function applyCode(){const v=$('#dc').value.trim().toUpperCase(),c=CODES.find(x=>x.code.toUpperCase()===v&&x.on==='نعم');
  if(!v){disc=null;openCart();return}
- if(!c&&/^SD-/.test(v)&&SCRIPT_URL){$('#dcerr').textContent='جاري التحقق من الكود…';try{const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({loyalty:1,code:v})}).then(x=>x.json());if(!r.ok){$('#dcerr').textContent=r.error||'الكود غير صحيح';return}disc={code:r.code,type:'نسبة',val:r.percent,loyalty:true,end:r.expires,min:0};openCart()}catch(e){$('#dcerr').textContent='ما قدرنا نتحقق من الكود، جربي بعد شوي'}return}
+ if(!c&&/^SD-/.test(v)&&SCRIPT_URL){$('#dcerr').textContent='جاري التحقق من الكود…';try{const r=await postJSON(SCRIPT_URL,{loyalty:1,code:v});if(!r.ok){$('#dcerr').textContent=r.error||'الكود غير صحيح';return}disc={code:r.code,type:'نسبة',val:r.percent,loyalty:true,end:r.expires,min:0};openCart()}catch(e){$('#dcerr').textContent='ما قدرنا نتحقق من الكود، جربي بعد شوي'}return}
  if(!c){$('#dcerr').textContent='الكود غير صحيح';return}
  if(c.end&&new Date(c.end+'T23:59:59')<new Date()){$('#dcerr').textContent='انتهت صلاحية الكود';return}
  if(totals().sub<num(c.min)){$('#dcerr').textContent=`الكود يشتغل للطلبات فوق ${c.min} ر.ع`;return}
@@ -575,8 +575,23 @@ function orderObj(){const t=totals(),g=isGift();
  return {no,name:F.n.trim(),phone:F.p1,phone2:F.p3,wilayat:g?F.rw:F.w,address:g?F.ra:F.ad,
   delivery:g?`هدية داخل مسقط — المستلم: ${F.rn} ${F.rp}${F.rd?' · موعد '+F.rd:''}${F.gm?' · كرت: '+F.gm:''}`:`${S.courier} — ${dmSel==='office'?'استلام من المكتب':'باب البيت'}`,
   items,sub:t.sub,discount:[t.d?`${disc.code} −${t.d}`:'',t.bd?`طقم −${t.bd}`:'',t.ro?`خاتم مع اللبسة −${t.ro}`:'',t.fb?`برقع هدية −${t.fb}`:''].filter(Boolean).join(' · '),fee:t.fee,wrap:t.wrap||0,total:t.tot,notes:F.note||'',receipt:rcData,policy:'وافقت',cotton:cart.some(i=>{const p=P.find(x=>x.code===i.code);return p&&isCotton(p)})?'تم التنبيه':''}}
+
+/* إرسال احتياطي: بعض الجوالات (آيفون خصوصًا) ترفض قراءة رد السكربت بـ fetch،
+   فنرسل نفس الطلب من إطار مخفي، والسكربت يرد برسالة للصفحة */
+function framePost(url,obj,wantReply){return new Promise((res,rej)=>{
+ const id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),nm='sf_'+id;
+ const ifr=document.createElement('iframe');ifr.name=nm;ifr.setAttribute('aria-hidden','true');ifr.style.cssText='position:absolute;width:0;height:0;border:0;visibility:hidden';
+ const f=document.createElement('form');f.method='POST';f.action=url;f.target=nm;f.enctype='text/plain';f.acceptCharset='UTF-8';f.style.display='none';
+ const body=JSON.stringify(Object.assign({},obj,{frame:id}));const inp=document.createElement('input');inp.type='hidden';inp.name=body.slice(0,-1)+',"_":"';inp.value='"}';f.appendChild(inp);
+ let sent=false;const end=()=>{clearTimeout(tm);removeEventListener('message',on);setTimeout(()=>{ifr.remove();f.remove()},2000)};
+ const on=e=>{if(e.data&&e.data.sadeel===id){end();res(e.data.data)}};
+ ifr.onload=()=>{if(!sent)return;let same=true;try{void ifr.contentWindow.location.href}catch(x){same=false}if(!same&&!wantReply){end();res({ok:true})}};
+ const tm=setTimeout(()=>{end();rej(new Error('timeout'))},90000);
+ addEventListener('message',on);document.body.appendChild(ifr);document.body.appendChild(f);setTimeout(()=>{sent=true;f.submit()},0)})}
+async function postJSON(url,obj){let r;try{r=await fetch(url,{method:'POST',body:JSON.stringify(obj)})}catch(e){return framePost(url,obj,true)}
+ const t=await r.text();try{return JSON.parse(t)}catch(e){throw new Error('bad')}}
 async function placeOrder(){const b=$('#send');b.disabled=true;b.textContent='جاري الإرسال…';const o=orderObj();let sent=false;
- if(SCRIPT_URL){try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(o)});sent=true}catch(e){}}
+ if(SCRIPT_URL){try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(o)});sent=true}catch(e){try{await framePost(SCRIPT_URL,o,false);sent=true}catch(e2){}}}
  if(SCRIPT_URL&&!sent){b.disabled=false;b.textContent='تأكيد الطلب';$('#cerr').textContent='ما قدرنا نرسل الطلب، تأكدي من الإنترنت وحاولي مرة ثانية';return}
  no=Date.now().toString().slice(-6);placed={no:o.no,name:o.name,phone:o.phone,total:o.total,items:o.items.map(x=>x.code+' · '+x.size),when:[...new Set(o.items.map(x=>x.when))],demo:!SCRIPT_URL};
  clearTimeout(cT);cSig='';newCid();cart=[];disc=null;rcData='';polOK=false;F.note='';F.gift=false;F.gm='';save();showDone();}
@@ -597,12 +612,12 @@ async function trackGo(){const d=x=>x.replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨�
  if(!n||!okPhone(ph)){$('#t_err').textContent='اكتبي رقم الطلب ورقم هاتف صحيحًا (8 أرقام)';return}
  if(!SCRIPT_URL){$('#t_err').textContent='التتبع غير متاح في النسخة التجريبية';return}
  const b=$('#t_go');b.disabled=true;b.textContent='جارٍ البحث…';
- try{const r=await fetch(SCRIPT_URL,{method:'POST',body:JSON.stringify({loyalty:1,order:n,phone:ph})}).then(x=>x.json());
+ try{const r=await postJSON(SCRIPT_URL,{loyalty:1,order:n,phone:ph});
   if(!r.ok){$('#t_err').textContent=r.error||'لم نجد الطلب';return}
   if(r.status==='ملغي'){$('#t_out').innerHTML=`<div class="sum"><div><span>الطلب #${esc(r.no)}</span><span>ملغي</span></div></div><p class="note">إذا كان لديكِ أي استفسار، راسلينا على <a href="https://wa.me/${esc(S.whatsapp)}" target="_blank" rel="noopener">واتساب</a>.</p>`;return}
   const st=STEPS.filter(x=>x[0]!=='عند الخياط'||r.custom||r.status==='عند الخياط');let at=st.findIndex(x=>x[0]===r.status);if(at<0)at=0;
   const hint={'جديد':'سنراجع التحويل ونؤكد طلبكِ قريبًا.','مؤكد':r.custom?'يبدأ التفصيل الآن، ويحتاج من أسبوعين إلى ثلاثة أسابيع.':'نجهّز طلبكِ للشحن، ويصلكِ خلال 1–4 أيام عمل.','عند الخياط':'يُجهَّز طلبكِ الآن بعناية حسب المقاسات.','تم الشحن':r.gift?'الهدية في طريقها إلى المستلم.':r.office?'سيصل إلى مكتب '+S.courier+'، وسيتواصلون معكِ عند وصوله.':'سيتواصل معكِ مندوب '+S.courier+' قبل التوصيل.','تم التسليم':'نتمنى أن يعجبكِ 🤍'}[r.status]||'';
-  $('#t_out').innerHTML=`<div class="tl">${st.map((x,i)=>`<div class="tls ${i<at?'ok':i===at?'now':''}"><span class="dot">${i<=at?'✓':''}</span><span>${esc(x[1])}</span></div>`).join('')}</div>${hint?`<p class="note" style="font-size:15px;color:var(--ink)">${esc(hint)}</p>`:''}<div class="sum">${r.items.map(x=>`<div><span>${esc(x)}</span></div>`).join('')}</div><p class="note">لأي استفسار راسلينا على <a href="https://wa.me/${esc(S.whatsapp)}?text=${encodeURIComponent('مرحبًا سديل، أستفسر عن طلبي رقم #'+r.no)}" target="_blank" rel="noopener">واتساب</a>.</p>`}
+  $('#t_out').innerHTML=`<div class="tl">${st.map((x,i)=>`<div class="tls ${i<at?'ok':i===at?'now':''}"><span class="dot">${i<=at?'✓':''}</span><span>${esc(x[1])}</span></div>`).join('')}</div>${hint?`<p class="note" style="font-size:15px;color:var(--ink)">${esc(hint)}</p>`:''}${r.awb&&(r.status==='تم الشحن'||r.status==='تم التسليم')?`<p class="note" style="font-size:15px">رقم بوليصة ${esc(S.courier)}: <b dir="ltr">${esc(r.awb)}</b></p>`:''}<div class="sum">${r.items.map(x=>`<div><span>${esc(x)}</span></div>`).join('')}</div><p class="note">لأي استفسار راسلينا على <a href="https://wa.me/${esc(S.whatsapp)}?text=${encodeURIComponent('مرحبًا سديل، أستفسر عن طلبي رقم #'+r.no)}" target="_blank" rel="noopener">واتساب</a>.</p>`}
  catch(e){$('#t_err').textContent='تعذّر الاتصال، حاولي بعد قليل'}finally{b.disabled=false;b.textContent='عرض الحالة'}}
 function show(id){last=document.activeElement;document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));$(id).classList.add('on');$('#veil').classList.add('on');$(id).querySelector('.x')?.focus()}
 function hide(){$('#cc')?.classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'));$('#veil').classList.remove('on');last?.focus?.()}
