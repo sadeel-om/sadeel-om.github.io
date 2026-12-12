@@ -903,6 +903,7 @@ function lineCost(i) {
   return hit.cost * i.q;
 }
 function renderProfit() {
+  if (!D.costs) { $('#pkpis').innerHTML = ''; $('#ptable').innerHTML = ''; $('#pnote').innerHTML = '⏳ هالقسم يشتغل بعد تحديث السكربت (Apps Script) للنسخة الجديدة.'; return; }
   const per = $('#pper').value, now = new Date();
   const from = per === 'month' ? new Date(now.getFullYear(), now.getMonth(), 1) : per === '0' ? new Date(0) : new Date(Date.now() - 30 * 86400000);
   const done = D.orders.filter(o => o.status !== 'ملغي' && o.status !== 'جديد' && new Date(o.date) >= from);
