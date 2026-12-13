@@ -420,7 +420,7 @@ function render(){
   if(col===c.name&&subF)items=items.filter(p=>p.sub===subF);
   shown+=items.length;
   if(AG&&!items.length)continue;
-  if(c.status==='قريبًا'&&col==='الكل'&&!AG){teasers.push(c);continue}
+  if(c.status==='قريبًا'&&col==='الكل'&&!AG)continue; /* «قريبًا» ما تطلع في «الكل»؛ تبين بس لما تضغطي على القسم */
   if(c.status==='قريبًا'||!items.length){ if(col!=='الكل'||c.status==='قريبًا') html+=`${col===c.name&&subF?`<div class="subchips"><button class="chip" data-sub="">← كل ${esc(c.name)}</button></div>`:''}<div class="soon"><b>${esc(colLbl(c))}${col===c.name&&subF?' · '+esc(subF):''}</b>قريبًا في ${brand==='mini'?'سديل ميني':'سديل وير'}${c.note?`<br><small>${esc(c.note)}</small>`:''}</div>`; continue;}
   if(c.note&&c.status==='ظاهر'&&col===c.name)html+=`<div class="gband"><b>${esc(c.name)}</b><span>${esc(c.note)}</span></div>`;
   if(c.status==='طلب مسبق'){const left=c.end?Math.ceil((new Date(c.end+'T23:59:59')-new Date())/864e5):null;
