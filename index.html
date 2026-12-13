@@ -206,6 +206,9 @@ body{background:var(--bg);transition:background .3s}
 .howto{position:relative;background:#fff}.howto::before{content:"";position:absolute;inset:9px;border:1px solid var(--gold);border-radius:16px;opacity:.55;pointer-events:none}
 .soon b{color:var(--ink)}
 .tag,.vid{z-index:2}
+.howto.mini{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}.howto .hhead{grid-column:1/-1}.howto .hhead p{margin:0;color:var(--muted)}.hchart h4{margin:0 0 8px;font-size:18px}.hchart table{background:#fff}
+@media(max-width:700px){.howto.mini{grid-template-columns:1fr}}
+.howto>*{position:relative}
 </style>
 </head>
 <body>
@@ -226,10 +229,7 @@ body{background:var(--bg);transition:background .3s}
   <div class="sec"><h3 id="secTitle"></h3><div class="chips" id="chips"></div></div>
   <div class="grid" id="grid"></div>
 
-  <section class="howto">
-    <img src="img/brand/measure.jpg" alt="طريقة القياس: الكتف، الصدر، الخصر، محيط الورك، طول اللبسة، طول الكم، عرض الكم">
-    <div><h3>طريقة القياس</h3><p><b>سديل وير</b> كل قطعها تُفصّل على مقاسك: قيسي على لبسة تناسبك وهي مفرودة على سطح مستوي، واكتبي القياسات في صفحة القطعة، والرسمة توضح لك مكان كل قياس.</p><p><b>سديل ميني</b> تختاري المقاس حسب طول البنت من الشارت.</p><button class="chip" id="openChart">شارت مقاسات سديل ميني</button></div>
-  </section>
+  <section class="howto" id="howto"></section>
   <section class="revs" id="revs"></section>
 </main>
 <footer><img src="img/brand/logo-wear-full.png" alt="سديل" style="width:130px;height:auto;display:block;margin:0 auto 10px">
@@ -424,6 +424,11 @@ const ICONS={
  '💐':ICO(`<path d="M11 18l5 10 5-10"/><circle cx="12" cy="11" r="3" fill="#f2b6c6" stroke="#d8335a"/><circle cx="20" cy="11" r="3" fill="#cfdcf8"/><circle cx="16" cy="7" r="3" fill="#f2b6c6" stroke="#d8335a"/><path d="M12 14v4M20 14v4M16 10v8"/>`+BOW(16,21))
 };
 const ico=e=>ICONS[e]||esc(e);
+
+/* طريقة القياس: كل قسم يطلع له اللي يخصه بس */
+function renderHowto(){const el=$('#howto');if(!el)return;
+ if(brand==='wear'){el.className='howto';el.innerHTML=`<img src="img/brand/measure.jpg" alt="طريقة القياس: الكتف، الصدر، الخصر، محيط الورك، طول اللبسة، طول الكم، عرض الكم"><div><h3>طريقة القياس</h3><p>كل قطع سديل وير تُفصّل على مقاسك: قيسي على لبسة تناسبك وهي مفرودة على سطح مستوي، واكتبي القياسات في صفحة القطعة، والرسمة توضح لك مكان كل قياس.</p></div>`;return}
+ el.className='howto mini';el.innerHTML=`<div class="hhead"><h3>شارت المقاسات</h3><p>اختاري المقاس حسب عمر البنت وطولها، والمقاس بالإنش.</p></div>`+['mukh','sarw'].filter(k=>CH[k]).map(k=>{const c=CH[k];return `<div class="hchart"><h4>${esc(c.title)}</h4><div class="scroll"><table><tr>${c.cols.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${c.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${esc(x)}${i===0?' إنش':''}</td>`).join('')}</tr>`).join('')}</table></div>${c.unit?`<p class="note">${esc(c.unit)}</p>`:''}</div>`}).join('')}
 function render(){
  document.querySelectorAll('.brand').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===brand));
  const cs=COLS.filter(c=>c.brand===brand&&c.status!=='مخفي').sort((x,y)=>x.order-y.order);
@@ -468,7 +473,7 @@ function render(){
  if(teasers.length)html+=`<div class="teasers">${teasers.map(c=>`<button type="button" class="teaser" data-c="${esc(c.name)}"><b>${esc(colLbl(c))}</b><small>قريبًا في ${brand==='mini'?'سديل ميني':'سديل وير'}</small></button>`).join('')}</div>`;
  if(AG&&!shown)html+=`<div class="soon"><b>${esc(AG[0])}</b>ما عندنا قطع متوفرة لهالعمر الحين، وبنوفر مقاسات جديدة قريب إن شاء الله 🤍<br><small>شوفي الأعمار الثانية، أو تابعينا على @sadeel.mini عشان تعرفي أول ما توصل</small></div>`;
  if(AG)trk(shown?'age':'miss','age',AG[0]);
- $('#grid').innerHTML=html||'<div class="soon"><b>قريبًا</b>ما فيه قطع في هذا القسم حاليًا</div>';
+ renderHowto();$('#grid').innerHTML=html||'<div class="soon"><b>قريبًا</b>ما فيه قطع في هذا القسم حاليًا</div>';
 }
 function card(p){const out=p.status==='نفد'||oneOut(p),sale=!out&&eff(p)<num(p.price);
  return `<button class="card" data-p="${esc(p.code)}"><div class="pic">${imgsOf(p)[0]?`<img src="${esc(imgsOf(p)[0])}" alt="" loading="lazy">`:dress(p.shape,p.c,p.a)}${out?'<span class="tag out">نفدت الكمية</span>':p.readyStock&&p.one!=='نعم'?`<span class="tag ready">جاهزة مقاس ${esc(uq(list(p.readyStock)).join('، '))}</span>`:preOf(p)?'<span class="tag pre">طلب مسبق</span>':sale?`<span class="tag">${p.brand==='mini'?'تصفية':'تخفيض'}</span>`:''}${p.video?'<span class="vid" aria-label="فيه فيديو">▶</span>':''}</div><div class="info"><div class="name">${esc(p.name||p.code)}</div>${p.name?`<div class="code">${esc(p.code)}</div>`:''}${p.one==='نعم'?(()=>{const av=uq(list(p.readyStock)),z=av[0]||list(p.sizes)[0];const szs=av.join('، ')||list(p.sizes).join('، ');return `<div class="code">${/^[\d.،, ]+$/.test(szs)?`مقاس ${esc(szs)} إنش`:esc(szs==='واحد'?'مقاس واحد':szs)}${ageOf(p,z)?' · '+esc(ageOf(p,z)):''}</div>`})():''}${p.sub==='براقع'&&num(S.burqaWith)>0&&num(S.burqaWith)<eff(p)?`<div class="code" style="color:var(--acc);font-weight:700">بـ ${omr(S.burqaWith)} مع أي قطعة</div>`:''}<div class="price">${optsOf(p).length&&!samePr(p)?'من '+omr(minP(p)):omr(optsOf(p).length?minP(p):eff(p))}${sale&&!optsOf(p).length?`<s>${omr(num(p.price))}</s>`:''}</div></div></button>`;}
