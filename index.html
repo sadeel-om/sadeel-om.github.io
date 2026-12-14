@@ -248,12 +248,25 @@ button.vbtn{width:100%;background:var(--panel);font:inherit;font-weight:700;colo
  .bt{padding:20px 10px 8px;gap:10px}.blogo{width:min(112px,82%)}
  .bart{min-height:0;height:118px;padding:0 8px}
 }
+
+/* تحديث 15 ديسمبر 2026: لبسات جاهزة */
+.sets{grid-column:1/-1;display:grid;gap:10px;min-width:0}
+.sets>b{font-size:20px}.sets>small{color:var(--muted);font-size:14px;margin-top:-8px}
+.setrow{display:flex;gap:12px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;padding:2px 2px 8px}
+.setrow::-webkit-scrollbar{display:none}
+.setc{flex:0 0 min(290px,84vw);scroll-snap-align:start;background:#fff;border:1px solid var(--line);border-radius:20px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.setth{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:6px}
+.setth button{border:0;padding:0;background:var(--soft);border-radius:12px;overflow:hidden;aspect-ratio:3/4}
+.setth img,.setth svg{width:100%;height:100%;object-fit:cover;display:block}
+.setc h4{margin:0;font-size:17px}.setc p{margin:0;color:var(--muted);font-size:14px}
+.setc .cta{margin-top:auto;min-height:48px;font-size:16px}
+.setc .rm{align-self:center;min-height:44px;padding:0 12px}
 </style>
 </head>
 <body>
 <div class="ribbon" id="ribbon">تصفية مخورات سديل ميني بـ 5.500 ر.ع لين نفاد الكمية</div>
 <header>
-  <a class="logo" href="#wear"><img id="hlogo" src="img/brand/logo-wear.png" alt="سديل"></a>
+  <a class="logo" href="#mini"><img id="hlogo" src="img/brand/logo-mini.png" alt="سديل"></a>
   <button class="cartBtn" id="openCart" aria-label="السلة">السلة <b id="count">0</b></button>
 </header>
 
@@ -261,8 +274,8 @@ button.vbtn{width:100%;background:var(--panel);font:inherit;font-weight:700;colo
   <img class="bow" src="img/brand/bow.png" alt="">
   <section class="promos" id="promos" aria-label="العروض"></section>
   <div class="brands" role="group" aria-label="اختاري القسم">
-    <button class="brand" data-b="wear"><div class="bt"><img class="blogo" src="img/brand/logo-wear-full.png" alt="سديل وير — لكِ بكُل تفاصيلها"><span class="go">تسوّقي ←</span></div><img class="bart" src="img/brand/char-wear.png" alt=""></button>
     <button class="brand" data-b="mini"><div class="bt"><img class="blogo" src="img/brand/logo-mini-full.png" alt="سديل ميني — أناقة صغيرة تُشبهها"><span class="go">تسوّقي ←</span></div><img class="bart" src="img/brand/char-mini.png" alt=""></button>
+    <button class="brand" data-b="wear"><div class="bt"><img class="blogo" src="img/brand/logo-wear-full.png" alt="سديل وير — لكِ بكُل تفاصيلها"><span class="go">تسوّقي ←</span></div><img class="bart" src="img/brand/char-wear.png" alt=""></button>
   </div>
 
   <div class="sec"><h3 id="secTitle"></h3><div class="chips" id="chips"></div></div>
@@ -459,7 +472,7 @@ function syncCart(now){clearTimeout(cT);if(!now){cT=setTimeout(()=>syncCart(1),1
  const items=cart.map(i=>[i.code,i.size,i.q>1?'×'+i.q:''].filter(Boolean).join(' '));const sig=F.p1+'|'+F.n.trim()+'|'+items.join(',');if(sig===cSig)return;cSig=sig;
  const b=JSON.stringify({loyalty:1,cart:{id:CID,phone:F.p1,name:F.n.trim(),items,total:totals().tot}});
  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(SCRIPT_URL,new Blob([b],{type:'text/plain'}))))fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:b})}catch(e){}}
-let brand=(location.hash.slice(1)==='mini')?'mini':'wear', col='الكل', cart=[], disc=null;
+let brand=(location.hash.slice(1)==='wear')?'wear':'mini', col='الكل', cart=[], disc=null;
 try{cart=JSON.parse(localStorage.getItem('sadeel-cart')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('sadeel-cart',JSON.stringify(cart))}catch(e){};$('#count').textContent=cart.reduce((s,i)=>s+i.q,0)};
 
@@ -483,6 +496,25 @@ const ico=e=>ICONS[e]||esc(e);
 function renderHowto(){const el=$('#howto');if(!el)return;
  if(brand==='wear'){el.className='howto';el.innerHTML=`<img src="img/brand/measure.jpg" alt="طريقة القياس: الكتف، الصدر، الخصر، محيط الورك، طول اللبسة، طول الكم، عرض الكم"><div><h3>طريقة القياس</h3><p>كل قطع سديل وير تتفصّل على مقاسش: قيسي على لبسة تناسبك وهي مفرودة على سطح مستوي، واكتبي القياسات في صفحة القطعة، والرسمة توضح لك مكان كل قياس.</p></div>`;return}
  el.className='howto mini';el.innerHTML=`<div class="hhead"><h3>شارت المقاسات</h3><p>اختاري المقاس حسب عمر البنت وطولها، والمقاس بالإنش.</p></div>`+['mukh','sarw'].filter(k=>CH[k]).map(k=>{const c=CH[k];return `<div class="hchart"><h4>${esc(c.title)}</h4><div class="scroll"><table><tr>${c.cols.map(x=>`<th>${esc(x)}</th>`).join('')}</tr>${c.rows.map(r=>`<tr>${r.map((x,i)=>`<td>${esc(x)}${i===0?' إنش':''}</td>`).join('')}</tr>`).join('')}</table></div>${c.unit?`<p class="note">${esc(c.unit)}</p>`:''}</div>`}).join('')}
+/* لبسة جاهزة لكل عمر: مخورة + سروال + تور من المتوفر فعلًا، والتور بنفس مقاس المخورة */
+const setIx={};
+function setOf(k){const a=AGES[k],L=(c,sz)=>P.filter(p=>p.brand==='mini'&&p.col===c&&p.one==='نعم'&&p.status!=='مخفي'&&p.status!=='نفد').sort((x,y)=>x.order-y.order).flatMap(p=>uq(list(p.readyStock)).filter(z=>sz.includes(z)&&readyLeft(p,z)>0).map(z=>({p,z})));
+ const s=L('السراويل',a[2]),t=L('التور',a[1]),m=L('المخورات',a[1]).filter(x=>s.length||t.some(y=>y.z===x.z));if(!m.length)return null;
+ const n=setIx[k]||0,M=m[n%m.length],tt=t.filter(y=>y.z===M.z);
+ const it=[M,s.length?s[n%s.length]:null,tt.length?tt[n%tt.length]:null].filter(Boolean);
+ const sum=it.reduce((x,y)=>x+eff(y.p),0),off=s.length?Math.min(num(S.bundle),sum):0;
+ return {k,it,hasS:!!s.length,hasT:!!tt.length,sum,tot:sum-off,more:m.length>1||s.length>1||tt.length>1}}
+function setCard(x){const a=AGES[x.k],names=['مخورة',x.hasS&&'سروال',x.hasT&&'تور'].filter(Boolean).join(' + ');
+ return `<div class="setc"><div class="setth">${x.it.map(i=>`<button type="button" data-p="${esc(i.p.code)}" aria-label="${esc(i.p.code)}">${imgsOf(i.p)[0]?`<img src="${esc(imgsOf(i.p)[0])}" alt="" loading="lazy">`:dress(i.p.shape,i.p.c,i.p.a)}</button>`).join('')}</div>
+ <h4>${esc(a[0])}</h4><p>${names}<br>${x.it.map(i=>esc(i.p.code)+' مقاس '+esc(i.z)).join(' · ')}</p>
+ <div class="price">${omr(x.tot)}${x.tot<x.sum?`<s>${omr(x.sum)}</s>`:''}</div>
+ <button type="button" class="cta" data-setadd="${esc(x.it.map(i=>i.p.code+':'+i.z).join('|'))}">أضيفي اللبسة للسلة</button>${x.more?`<button type="button" class="rm" data-setswap="${x.k}">شوفي تنسيق ثاني</button>`:''}</div>`}
+function setsHtml(AG){if(!LIVE||brand!=='mini'||col!=='الكل')return'';
+ const X=AGES.map((a,k)=>!AG||a===AG?setOf(k):null).filter(Boolean);if(!X.length)return'';
+ return `<section class="sets"><b>لبسات جاهزة 🎀</b><small>نسّقناها لك من المتوفر للتسليم الفوري، حسب عمر بنتك</small><div class="setrow">${X.map(setCard).join('')}</div></section>`}
+function addSet(v){let n=0;for(const q of v.split('|')){const j=q.lastIndexOf(':'),p=P.find(x=>x.code===q.slice(0,j)),z=q.slice(j+1);if(!p||readyLeft(p,z)<1)continue;
+  cart.push({code:p.code,size:z,color:list(p.colors)[0]||'',q:1,m:null,opt:'',pr:null,ready:1,rs:z});trk('cart',chartOf(p),z);n++}
+ save();render();if(n)openCart()}
 function render(){
  document.querySelectorAll('.brand').forEach(b=>b.setAttribute('aria-pressed',b.dataset.b===brand));
  const cs=COLS.filter(c=>c.brand===brand&&c.status!=='مخفي').sort((x,y)=>x.order-y.order);
@@ -507,6 +539,7 @@ function render(){
  const AG=brand==='mini'&&ageF?AGES.find(a=>a[0]===ageF):null;let shown=0;
  const show=col==='الكل'?cs:cs.filter(c=>c.name===col);
  const many=show.filter(c=>c.status!=='مخفي').length>1;
+ html+=setsHtml(AG);
  for(const c of show){
   const subs=c.sub||[];
   let items=P.filter(p=>inBrand(p)&&p.col===c.name&&p.status!=='مخفي'&&(!AG||(!(p.status==='نفد'||oneOut(p))&&fitsAge(p,AG)))).sort((x,y)=>(isOut(x)-isOut(y))||x.order-y.order);
@@ -742,7 +775,9 @@ function openChart(b){const keys=b==='mini'?['mukh','sarw']:[b];$('#chart').inne
 /* صور Google Drive تتعطل أحيانًا: نعيد المحاولة مرة برابط بديل */
 document.addEventListener('error',e=>{const i=e.target;if(i.tagName!=='IMG'||i.dataset.re)return;const m=i.src.match(/googleusercontent\.com\/d\/([\w-]+)/);if(!m)return;i.dataset.re=1;i.referrerPolicy='no-referrer';i.src=`https://drive.google.com/thumbnail?id=${m[1]}&sz=w1000`},true);
 document.addEventListener('click',e=>{const t=e.target.closest('button,a');if(!t)return;
- if(t.dataset.go!=null){promoGo(+t.dataset.go)}
+ if(t.dataset.setadd){addSet(t.dataset.setadd)}
+ else if(t.dataset.setswap!=null){const k=+t.dataset.setswap;setIx[k]=(setIx[k]||0)+1;const x=setOf(k);if(x)t.closest('.setc').outerHTML=setCard(x)}
+ else if(t.dataset.go!=null){promoGo(+t.dataset.go)}
  else if(t.dataset.pd!=null){clearInterval(pTimer);promoTo(+t.dataset.pd)}
  else if(t.dataset.b){brand=t.dataset.b;col='الكل';subF='';location.hash=brand;render();$('#secTitle').scrollIntoView({behavior:'smooth'})}
  else if(t.dataset.age!==undefined&&t.closest('#ageBar')){ageF=t.dataset.age;render()}
