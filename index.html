@@ -543,7 +543,7 @@ function render(){
  const show=col==='الكل'?cs:cs.filter(c=>c.name===col);
  const many=show.filter(c=>c.status!=='مخفي').length>1;
  html+=setsHtml(AG);
- if(brand==='mini'&&col==='الكل'){const n=P.filter(p=>inBrand(p)&&pairOf(p)&&(!AG||fitsAge(p,AG))).length;if(n)html+=`<button type="button" class="pairgo" data-goc="المخورات" data-gos="${PAIR}"><span>👭</span><span><b>طقم للأخوات والتوأم</b><small>${n} ${n>10||n<3?'مخورة':'مخورات'} متوفر منها أكثر من قطعة، عشان تلبّسين بناتك نفس الشكل</small></span><span>←</span></button>`}
+ if(brand==='mini'&&col==='الكل'){const n=P.filter(p=>inBrand(p)&&pairOf(p)&&(!AG||fitsAge(p,AG))).length;if(n)html+=`<button type="button" class="pairgo" data-goc="المخورات" data-gos="${PAIR}"><span>👭</span><span><b>طقم للأخوات والتوأم</b><small>${n===1?'مخورة وحدة':n===2?'مخورتين':n+' '+(n>10?'مخورة':'مخورات')} متوفر منها أكثر من قطعة، عشان تلبّسين بناتك نفس الشكل</small></span><span>←</span></button>`}
  for(const c of show){
   const subs=c.sub||[];
   let items=P.filter(p=>inBrand(p)&&p.col===c.name&&p.status!=='مخفي'&&(!AG||(!(p.status==='نفد'||oneOut(p))&&fitsAge(p,AG)))).sort((x,y)=>(isOut(x)-isOut(y))||x.order-y.order);
