@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>حاسبة الذهب</title>
+<meta name="claude:search" content="حاسبة ذهب عربية: سعر القطعة من الوزن والعيار والمصنعية والضريبة، فحص الفاتورة، قيمة الذهب القديم عند البيع أو التبديل، مقارنة عرضين من محلين، وزكاة الذهب. فيها زر لنسخ النتيجة ومشاركتها. تصميم أسود وذهبي للجوال. Gold price calculator, jewelry invoice checker, gold zakat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0d0c0a;--card:#17150f;--line:#2d2816;--gold:#e2b84f;--gold2:#f6dc8c;--ink:#f4efe2;--mut:#a89f88}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Tajawal,system-ui,sans-serif;overflow-x:clip}
+input,select,button,textarea{font:inherit}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:radial-gradient(120% 90% at 50% 0%,#3a2e0e 0%,#0d0c0a 70%);padding:28px 16px 18px;text-align:center}
+.coin{width:84px;height:84px;margin:0 auto 10px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#e2b84f 45%,#8a6618 100%);box-shadow:0 0 40px #e2b84f55;display:grid;place-items:center;color:#3a2a05;font-weight:800;font-size:26px}
+h1{margin:0;font-size:36px;line-height:1.1;color:var(--gold2)}
+header p{margin:6px 0 0;color:var(--mut)}
+.user{display:inline-block;margin-top:10px;padding:3px 14px;border:1px solid var(--gold);border-radius:99px;color:var(--gold);font-weight:700;direction:ltr}
+main{max-width:560px;margin:0 auto;padding:0 16px 40px}
+</style>
+<header>
+  <div class="coin">Au</div>
+  <h1>حاسبة الذهب</h1>
+  <p>احسبي قبل لا تشتري، وتأكدي من فاتورتك</p>
+  <div class="user">@mthr2x</div>
+</header>
+<main>
+<style>
+details.how{margin-top:18px;background:var(--card);border:1px solid var(--gold);border-radius:20px;padding:4px 18px}
+details.how summary{cursor:pointer;font-weight:800;color:var(--gold2);font-size:18px;min-height:48px;display:flex;align-items:center}
+.how h3{margin:14px 0 4px;color:var(--gold);font-size:17px}
+.how ol{margin:4px 0 10px;padding-inline-start:22px}
+.how li{margin:4px 0}
+.how .ex{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 16px}
+.how .ex button{flex:1 1 140px;min-height:46px;border-radius:12px;border:1px solid var(--gold);background:transparent;color:var(--gold2);font-weight:700;cursor:pointer}
+</style>
+  <details class="how" id="how">
+    <summary>📖 كيف أستخدم الحاسبة؟</summary>
+    <p style="margin:6px 0">في كل الأقسام: اختاري <b>العيار</b>، واكتبي <b>سعر الجرام</b> اليوم و<b>الوزن</b>. إذا عندك سعر عيار 24 بس، اضغطي «عندي سعر عيار 24 بس» والحاسبة تحوله.</p>
+    <h3>💰 سعر القطعة</h3>
+    <ol><li>اكتبي سعر الجرام اللي قاله المحل، وسعر السوق اليوم (اختياري) عشان أكشف لك إذا المحل رافعه.</li><li>اكتبي المصنعية اللي قالها البياع (لكل جرام أو على القطعة كلها).</li><li>تطلع لك الحسبة كاملة مع الضريبة، وكم فايدة المحل، ونصيحة الخبيرة: هل المصنعية مناسبة لهالوزن ولا غالية، وكم تقدري تفاصلي.</li></ol>
+    <h3>🧾 فاتورتي صح؟</h3>
+    <ol><li>اكتبي بيانات الفاتورة والمبلغ اللي دفعتيه.</li><li>تعرفي كم كانت فايدة المحل منك، وتقييم الخبيرة للسعر.</li></ol>
+    <h3>🔄 ذهبي القديم</h3>
+    <ol><li>اكتبي وزن ذهبك القديم وعياره.</li><li>اكتبي كم يخصم المحل على الجرام (اسأليهم).</li><li>إذا بتبدلي، اكتبي سعر القطعة الجديدة وتعرفي كم بتدفعي زيادة.</li></ol>
+    <h3>⚖️ قارني محلين</h3>
+    <ol><li>اكتبي سعر الجرام والمصنعية من كل محل لنفس الوزن، واختاري إذا المحل يحسب المصنعية للجرام أو للقطعة.</li><li>الحاسبة تقول لك أي واحد أرخص وبكم.</li></ol>
+    <h3>🤲 الزكاة</h3>
+    <ol><li>اكتبي وزن ذهبك وعياره.</li><li>تعرفي إذا وصل النصاب وكم الزكاة.</li></ol>
+    <h3>📋 شاركي النتيجة</h3>
+    <ol><li>اضغطي «انسخي النتيجة» تحت الحسبة، وألصقيها في الواتساب.</li><li>أو اضغطي «📸 بطاقة للستوري»، صوري الشاشة ونزليها في ستوريك.</li></ol>
+    <p style="margin:0;color:var(--mut);font-size:14px">جربي بمثال (الأرقام للتوضيح بس):</p>
+    <div class="ex">
+      <button type="button" data-ex="A">سعر قطعة</button>
+      <button type="button" data-ex="B">فحص فاتورة</button>
+      <button type="button" data-ex="C">ذهب قديم</button>
+      <button type="button" data-ex="D">مقارنة</button>
+      <button type="button" data-ex="Z">الزكاة</button>
+    </div>
+  </details>
+
+<style>
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:18px 0}
+.tabs button{min-height:50px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mut);font-weight:700;cursor:pointer;line-height:1.25;padding:6px}
+.tabs button[aria-selected=true]{background:var(--gold);color:#1a1404;border-color:var(--gold)}
+section.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+label small{color:var(--mut);font-weight:400}
+input[type=number]{width:100%;min-height:50px;padding:10px 14px;border-radius:12px;border:1px solid #3d3520;background:#0f0e0a;color:var(--ink);font-size:18px}
+input:focus,button:focus-visible,textarea:focus{outline:2px solid var(--gold);outline-offset:2px}
+.karats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.karats button{min-height:50px;border-radius:12px;border:1px solid #3d3520;background:#0f0e0a;color:var(--ink);font-weight:800;font-size:18px;cursor:pointer}
+.karats button[aria-pressed=true]{background:var(--gold);color:#1a1404}
+.seg{display:flex;border:1px solid #3d3520;border-radius:12px;overflow:hidden}
+.seg button{flex:1;min-height:44px;border:0;background:#0f0e0a;color:var(--mut);cursor:pointer;font-weight:700;padding:4px 6px}
+.seg button[aria-pressed=true]{background:#3a2e0e;color:var(--gold2)}
+.chk{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:700}
+.chk input{width:24px;height:24px;accent-color:var(--gold)}
+.hint{color:var(--mut);font-size:14px;margin:6px 0 0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.shop{border:1px solid #3d3520;border-radius:14px;padding:4px 12px 12px}
+.seg.sm button{min-height:40px;font-size:14px}
+.shop h4{margin:10px 0 0;color:var(--gold)}
+.res{margin-top:18px;border-radius:18px;padding:18px;background:linear-gradient(160deg,#3a2e0e,#1a160b);border:1px solid var(--gold)}
+.big{font-size:40px;font-weight:800;color:var(--gold2);line-height:1.1}
+.big span{font-size:18px;color:var(--mut);font-weight:500}
+.lines>div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px dashed #4a3d18}
+.lines>div:last-child{border:0}
+.lines b{direction:ltr;white-space:nowrap}
+.lines .head{display:block;border:0}
+.verdict{margin-top:10px;padding:12px;border-radius:12px;font-weight:700;display:block!important}
+.copy{margin-top:14px;width:100%;min-height:50px;border-radius:12px;border:0;background:var(--gold);color:#1a1404;font-weight:800;font-size:17px;cursor:pointer}
+.copy:disabled{opacity:.4;cursor:default}
+#copied{color:var(--gold2);text-align:center;margin:8px 0 0;min-height:1.6em}
+
+.adv{margin-top:12px;padding:14px;border-radius:14px;background:#0f0e0a;border:1px solid #4a3d18}
+.adv h4{margin:0 0 6px;color:var(--gold2);font-size:17px}
+.adv .lvl{display:inline-block;padding:2px 12px;border-radius:99px;font-weight:800;font-size:14px;margin-bottom:8px}
+.adv ul{margin:0;padding-inline-start:20px}
+.adv li{margin:6px 0}
+#manual{width:100%;min-height:120px;margin-top:8px;border-radius:12px;background:#0f0e0a;color:var(--ink);border:1px solid #3d3520;padding:10px}
+</style>
+  <div class="tabs" role="tablist" id="tabs">
+    <button role="tab" data-t="A" aria-selected="true">💰 سعر القطعة</button>
+    <button role="tab" data-t="B" aria-selected="false">🧾 فاتورتي صح؟</button>
+    <button role="tab" data-t="C" aria-selected="false">🔄 ذهبي القديم</button>
+    <button role="tab" data-t="D" aria-selected="false">⚖️ قارني محلين</button>
+    <button role="tab" data-t="Z" aria-selected="false">🤲 الزكاة</button>
+  </div>
+
+  <section class="card">
+    <label>العيار</label>
+    <div class="karats" id="karats">
+      <button data-k="24">24</button><button data-k="22">22</button><button data-k="21" aria-pressed="true">21</button><button data-k="18">18</button>
+    </div>
+
+    <div id="priceBox">
+      <label for="price" id="pLabel">سعر الجرام اليوم <small>(ر.ع)</small></label>
+      <div class="seg" id="pmode">
+        <button data-m="k" aria-pressed="true">سعر نفس العيار</button>
+        <button data-m="24" aria-pressed="false">عندي سعر عيار 24 بس</button>
+      </div>
+      <input id="price" type="number" inputmode="decimal" step="0.001" placeholder="مثلاً 41.500" style="margin-top:8px">
+      <p class="hint" id="conv"></p>
+    </div>
+
+    <div data-pane="A B D">
+      <label for="market">سعر السوق اليوم للجرام <small>(اختياري، نفس العيار)</small></label>
+      <input id="market" type="number" inputmode="decimal" step="0.001" placeholder="مثلاً 41.000">
+      <p class="hint">اكتبيه من تطبيق أو موقع أسعار الذهب، وأكشف لك إذا المحل رافع سعر الجرام.</p>
+    </div>
+
+    <label for="weight" id="wLabel">الوزن <small>(جرام)</small></label>
+    <input id="weight" type="number" inputmode="decimal" step="0.01" placeholder="مثلاً 10">
+
+    <div data-pane="A">
+      <label for="make">المصنعية <small>(ر.ع)</small></label>
+      <div class="seg" id="mmode">
+        <button data-m="g" aria-pressed="true">لكل جرام</button>
+        <button data-m="t" aria-pressed="false">على القطعة كلها</button>
+      </div>
+      <input id="make" type="number" inputmode="decimal" step="0.001" placeholder="مثلاً 3" style="margin-top:8px">
+    </div>
+
+    <div data-pane="B">
+      <label for="paid">المبلغ اللي دفعتيه في الفاتورة <small>(ر.ع)</small></label>
+      <input id="paid" type="number" inputmode="decimal" step="0.001" placeholder="مثلاً 460">
+      <label class="chk"><input id="vatB" type="checkbox" checked> المبلغ شامل ضريبة 5%</label>
+    </div>
+
+    <div data-pane="C">
+      <label for="cut">كم يخصم المحل على كل جرام؟ <small>(ر.ع)</small></label>
+      <input id="cut" type="number" inputmode="decimal" step="0.001" placeholder="مثلاً 1.5">
+      <p class="hint">المحلات تشتري الذهب المستعمل بأقل من سعر اليوم. اسأليهم كم الخصم.</p>
+      <label for="newp">سعر القطعة الجديدة إذا بتبدلي <small>(اختياري، ر.ع)</small></label>
+      <input id="newp" type="number" inputmode="decimal" step="0.001" placeholder="مثلاً 520">
+    </div>
+
+    <div data-pane="D">
+      <div class="two">
+        <div class="shop"><h4>المحل الأول</h4>
+          <label for="pa">سعر الجرام</label><input id="pa" type="number" inputmode="decimal" step="0.001" placeholder="41.500">
+          <label for="ma">المصنعية</label>
+          <div class="seg sm" id="mam"><button data-m="g" aria-pressed="true">للجرام</button><button data-m="t" aria-pressed="false">للقطعة</button></div>
+          <input id="ma" type="number" inputmode="decimal" step="0.001" placeholder="3" style="margin-top:6px">
+        </div>
+        <div class="shop"><h4>المحل الثاني</h4>
+          <label for="pb">سعر الجرام</label><input id="pb" type="number" inputmode="decimal" step="0.001" placeholder="41.200">
+          <label for="mb">المصنعية</label>
+          <div class="seg sm" id="mbm"><button data-m="g" aria-pressed="true">للجرام</button><button data-m="t" aria-pressed="false">للقطعة</button></div>
+          <input id="mb" type="number" inputmode="decimal" step="0.001" placeholder="35" style="margin-top:6px">
+        </div>
+      </div>
+    </div>
+
+    <div data-pane="A D">
+      <label class="chk"><input id="vat" type="checkbox" checked> أضيفي ضريبة القيمة المضافة 5%</label>
+      <div class="seg" id="vmode" style="margin-top:8px">
+        <button data-m="all" aria-pressed="true">على الذهب والمصنعية</button>
+        <button data-m="make" aria-pressed="false">على المصنعية بس</button>
+      </div>
+      <p class="hint">تأكدي من المحل وين تنحسب الضريبة.</p>
+    </div>
+
+    <div data-pane="Z">
+      <p class="hint">نصاب الذهب 85 جرام من الذهب الخالص (عيار 24)، ويمر عليه سنة هجرية كاملة، والزكاة ربع العشر (2.5%). الحاسبة تحول عيارك للخالص تلقائياً. وإذا عندك أكثر من عيار، احسبي كل عيار بروحه واجمعيهم.</p>
+    </div>
+
+    <div class="res"><div class="lines" id="out"></div>
+      <button class="copy" id="copy" type="button" disabled>📋 انسخي النتيجة وشاركيها</button>
+      <button class="copy alt" id="shot" type="button" disabled>📸 بطاقة للستوري</button>
+      <p id="copied" aria-live="polite"></p>
+      <textarea id="manual" hidden readonly aria-label="النتيجة للنسخ"></textarea>
+    </div>
+    <p class="hint" data-pane="Z" style="margin-top:12px">في خلاف بين العلماء في زكاة الذهب الملبوس للزينة، فاسألي أهل العلم عن حالتك.</p>
+  </section>
+
+<style>
+.snap{margin-top:18px;background:#fffc00;color:#111;border-radius:20px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) 130px;gap:16px;align-items:center}
+.snap h2{margin:0 0 4px;font-size:22px;line-height:1.2}
+.snap p{margin:0 0 12px;font-size:15px}
+.snap a{display:inline-block;background:#111;color:#fffc00;text-decoration:none;font-weight:800;padding:12px 18px;border-radius:12px;min-height:44px}
+.snap .qr{width:130px;height:130px;border-radius:12px;display:block}
+.snap small{display:block;text-align:center;font-size:13px;margin-top:4px}
+@media(max-width:380px){.snap{grid-template-columns:1fr;text-align:center}.snap .qr{margin:0 auto}}
+.note{color:var(--mut);font-size:13px;margin-top:16px;text-align:center}
+</style>
+  <section class="snap">
+    <div>
+      <h2>تابعيني على سناب 👻</h2>
+      <p>معلومات الذهب وحسبات القطع والفواتير</p>
+      <a href="https://www.snapchat.com/add/mthr2x" target="_blank" rel="noopener">أضيفيني <span dir="ltr">@mthr2x</span></a>
+    </div>
+    <div><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 33 33" class="qr" role="img" aria-label="باركود حساب سناب mthr2x"><path fill="#fff" d="M0 0h33v33h-33z"/><path class="qrline" stroke="#0d0c0a" d="M2 2.5h7m2 0h1m1 0h4m1 0h4m2 0h7m-29 1h1m5 0h1m1 0h2m1 0h1m2 0h2m2 0h3m1 0h1m5 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h4m1 0h1m2 0h2m1 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m6 0h3m2 0h2m2 0h1m1 0h3m1 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m1 0h1m2 0h1m1 0h4m2 0h1m1 0h3m1 0h1m-29 1h1m5 0h1m4 0h3m1 0h1m1 0h3m2 0h1m5 0h1m-29 1h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7m-17 1h4m1 0h2m1 0h1m-21 1h1m1 0h1m1 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h4m3 0h1m2 0h1m-27 1h1m2 0h2m1 0h3m4 0h1m1 0h1m5 0h1m2 0h1m2 0h1m-29 1h3m1 0h1m1 0h1m1 0h1m2 0h1m1 0h1m2 0h2m2 0h1m1 0h1m3 0h3m-28 1h2m4 0h1m2 0h1m1 0h1m4 0h4m1 0h1m1 0h1m2 0h1m-28 1h1m5 0h2m1 0h1m7 0h1m3 0h2m2 0h1m1 0h2m-29 1h2m2 0h2m2 0h1m1 0h4m3 0h1m2 0h4m1 0h1m2 0h1m-29 1h3m3 0h2m2 0h1m3 0h1m1 0h1m1 0h1m2 0h1m1 0h1m1 0h1m1 0h2m-29 1h1m2 0h1m3 0h2m4 0h2m2 0h3m1 0h2m2 0h1m1 0h1m-26 1h1m1 0h3m1 0h2m1 0h1m2 0h1m2 0h1m2 0h4m1 0h1m1 0h2m-28 1h2m4 0h2m1 0h3m1 0h1m1 0h2m2 0h3m2 0h2m1 0h1m-29 1h1m1 0h1m1 0h1m1 0h2m1 0h1m3 0h1m2 0h1m3 0h1m1 0h2m3 0h2m-28 1h3m1 0h1m3 0h2m1 0h1m2 0h1m1 0h1m1 0h1m5 0h1m1 0h1m-28 1h1m1 0h1m3 0h1m1 0h1m1 0h1m4 0h3m1 0h6m-17 1h2m1 0h3m2 0h2m1 0h2m3 0h1m1 0h3m-29 1h7m2 0h3m2 0h1m1 0h1m2 0h2m1 0h1m1 0h2m1 0h2m-29 1h1m5 0h1m2 0h3m1 0h5m2 0h1m3 0h2m2 0h1m-29 1h1m1 0h3m1 0h1m1 0h2m2 0h1m1 0h1m2 0h2m1 0h5m3 0h1m-29 1h1m1 0h3m1 0h1m2 0h1m1 0h1m2 0h1m1 0h1m3 0h1m3 0h1m1 0h3m-29 1h1m1 0h3m1 0h1m1 0h2m3 0h1m3 0h1m2 0h2m1 0h3m2 0h1m-29 1h1m5 0h1m3 0h2m2 0h8m2 0h1m2 0h1m-28 1h7m1 0h3m3 0h4m1 0h2m1 0h4m1 0h2"/></svg><small>صوّريه من السناب</small></div>
+  </section>
+<style>
+.copy.alt{background:transparent;color:var(--gold2);border:1px solid var(--gold);margin-top:8px}
+#ov{position:fixed;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:14px;gap:10px}
+#ov .tip{color:#bbb;font-size:13px;text-align:center;margin:0}
+#ov .x{position:absolute;top:10px;inset-inline-end:10px;width:44px;height:44px;border-radius:50%;border:1px solid #555;background:#111;color:#fff;font-size:22px;cursor:pointer}
+.sc{width:min(92vw,calc(82vh*9/16));aspect-ratio:9/16;border-radius:22px;background:radial-gradient(120% 70% at 50% 0%,#4a3a10 0%,#14110a 55%,#0d0c0a 100%);border:1px solid #6b5520;display:flex;flex-direction:column;align-items:center;text-align:center;padding:7% 7% 5%;color:var(--ink)}
+.sc .coin{width:22%;height:auto;aspect-ratio:1;font-size:min(5vw,22px);margin:0 auto 4%}
+.sc h2{margin:0;color:var(--gold2);font-size:min(7vw,30px);line-height:1.1}
+.sc .t{color:var(--mut);margin:2% 0 7%;font-size:min(4vw,16px)}
+.sc .lab{color:var(--mut);font-size:min(4vw,16px)}
+.sc .num{font-size:min(11vw,48px);font-weight:800;color:var(--gold2);line-height:1.1;direction:ltr}
+.sc .num small{font-size:45%;color:var(--mut)}
+.sc .bd{margin:5% 0;padding:6px 18px;border-radius:99px;font-weight:800;font-size:min(4.4vw,18px)}
+.sc .ln{width:100%;margin-top:2%}
+.sc .ln div{display:flex;justify-content:space-between;gap:8px;padding:2.5% 0;border-bottom:1px dashed #4a3d18;font-size:min(3.6vw,15px)}
+.sc .ln b{direction:ltr;white-space:nowrap}
+.sc .ft{margin-top:auto;display:flex;align-items:center;gap:10px;direction:rtl}
+.sc .ft .qr{width:min(15vw,64px);height:auto;border-radius:6px}
+.sc .ft p{margin:0;text-align:start;font-size:min(3.6vw,15px);line-height:1.35}
+.sc .ft b{color:var(--gold2);direction:ltr;display:inline-block}
+</style>
+  <div id="ov" hidden role="dialog" aria-label="بطاقة النتيجة">
+    <button class="x" id="ovx" type="button" aria-label="إغلاق">×</button>
+    <div class="sc" id="sc"></div>
+    <p class="tip">صوري الشاشة ونزليها في ستوريك 📸</p>
+  </div>
+  <p class="note">الحسبة تقريبية للتوعية، والأسعار تتغير كل يوم.</p>
+</main>
+
+<script>
+{
+const $=i=>document.getElementById(i);
+const LINK='https://sadeel-om.github.io/gold/';
+const NAMES={A:'سعر القطعة',B:'فحص الفاتورة',C:'ذهبي القديم',D:'مقارنة محلين',Z:'زكاة الذهب'};
+let k=21,pm='k',mm='g',vm='all',mam='g',mbm='g',tab='A',copyLines=[];
+const fmt=n=>isFinite(n)?n.toLocaleString('en-US',{minimumFractionDigits:3,maximumFractionDigits:3}):'—';
+const num=i=>parseFloat($(i).value);
+const press=(g,a,v)=>g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset[a]==v));
+const seg=(id,set)=>$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;set(b.dataset);calc()};
+seg('karats',d=>{k=+d.k;press($('karats'),'k',k)});
+seg('pmode',d=>{pm=d.m;press($('pmode'),'m',pm)});
+seg('mmode',d=>{mm=d.m;press($('mmode'),'m',mm)});
+seg('mam',d=>{mam=d.m;press($('mam'),'m',mam)});
+seg('mbm',d=>{mbm=d.m;press($('mbm'),'m',mbm)});
+seg('vmode',d=>{vm=d.m;press($('vmode'),'m',vm)});
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(b.dataset.t)};
+function setTab(t){
+  tab=t;
+  $('tabs').querySelectorAll('button').forEach(b=>b.setAttribute('aria-selected',b.dataset.t==t));
+  document.querySelectorAll('[data-pane]').forEach(p=>p.hidden=!p.dataset.pane.split(' ').includes(t));
+  $('priceBox').hidden=t=='D';
+  $('pLabel').innerHTML=(t=='A'||t=='B')?'سعر الجرام عند المحل <small>(ر.ع)</small>':'سعر الجرام اليوم <small>(ر.ع)</small>';
+  $('wLabel').innerHTML=t=='C'?'وزن ذهبك القديم <small>(جرام)</small>':t=='Z'?'وزن ذهبك <small>(جرام)</small>':'الوزن <small>(جرام)</small>';
+  $('copied').textContent='';$('manual').hidden=true;
+  calc();
+}
+document.addEventListener('input',calc);
+
+const gramPrice=()=>{const p=num('price');if(!(p>0))return NaN;return pm=='24'?p*k/24:p};
+const price24=()=>{const p=num('price');if(!(p>0))return NaN;return pm=='24'?p:p*24/k};
+const row=(a,b)=>{if(b!==''&&card.lines.length<3)card.lines.push([a,b]);copyLines.push(b===''?a:`${a}: ${b}`);return `<div><span>${a}</span><b>${b}</b></div>`};
+const head=(label,val)=>{card.label=label;card.big=fmt(val);copyLines.push(`${label}: ${fmt(val)} ر.ع`);return `<div class="head"><span style="color:var(--mut)">${label}</span><div class="big">${fmt(val)} <span>ر.ع</span></div></div>`};
+const verdict=(t,c)=>{if(!card.badge)card.badge={t,c};copyLines.push(t);return `<div class="verdict" style="background:${c}">${t}</div>`};
+const empty=t=>{$('shot').disabled=true;$('out').innerHTML=`<div><span>${t}</span></div>`;copyLines=[];$('copy').disabled=true};
+const marketG=()=>{const m=num('market');if(!(m>0))return NaN;return pm=='24'&&tab!='D'?m*k/24:m};
+let card={};
+const tax=(gold,make)=>$('vat').checked?(vm=='all'?gold+make:make)*0.05:0;
+
+// نصيحة الخبيرة: تقييم المصنعية حسب الوزن
+function advise(per,w,gold,make,v,piece,mk){
+  const light=w<5,heavy=w>=20;
+  const fair=light?4:heavy?2.5:3.5, high=light?7:heavy?4.5:6;
+  const pct=gold>0?make/gold*100:0;
+  let lvl,c,tips=[];
+  if(mk>0.005){per+=mk;tips.push(`⚠️ المحل رافع سعر الجرام ${fmt(mk)} ر.ع فوق السوق. يعني على ${w} جم دافعة زيادة ${fmt(mk*w)} ر.ع مخفية، والمصنعية الحقيقية تقريباً ${fmt(per)} ر.ع للجرام.`)}
+  else if(mk<-0.005) tips.push('سعر الجرام عند المحل أقل من السوق. تأكدي من العيار والدمغة، وإن الوزن صحيح.');
+  if(piece) tips.push(`المصنعية ${fmt(make)} ر.ع على القطعة كلها، يعني على كل جرام ${fmt(per)} ر.ع. دايماً حوليها للجرام عشان تقارني بين المحلات.`);
+  if(per<=fair*0.6){lvl='سعر ممتاز';c='#1f6b3a'}
+  else if(per<=fair){lvl='سعر معقول';c='#2f6b1f'}
+  else if(per<=high){lvl='مرتفع شوي';c='#8a6a12'}
+  else{lvl='غالي';c='#8a2a1a'}
+  if(per>fair) tips.push(`على وزن ${w} جم، المصنعية المعقولة تقريباً لين ${fmt(fair)} ر.ع للجرام. انتي ${per>high?'تدفعي فوقها بوايد':'فوقها شوي'}، يعني فيه مجال تفاصلي تقريباً ${fmt((per-fair)*w)} ر.ع.`);
+  else tips.push(`المصنعية ${fmt(per)} ر.ع للجرام، وهذا مناسب لوزن ${w} جم.`);
+  if(piece&&light) tips.push('مصنعية القطعة الثابتة تطلع غالية على القطع الخفيفة. إذا المحل يحسب بالجرام بيكون أوفر لك غالباً.');
+  if(piece&&heavy) tips.push('مصنعية القطعة الثابتة في صالحك مع الوزن الكبير، بس تأكدي إن ما في رسوم ثانية.');
+  if(heavy) tips.push('الوزن كبير، فالمفروض المحل يعطيك مصنعية أقل على الجرام. اطلبي خصم بثقة.');
+  if(light&&per>fair) tips.push('القطع الخفيفة مصنعيتها أعلى عادة، بس لا تخليها تعدي حدها.');
+  if(pct>=15) tips.push(`المصنعية تشكل ${pct.toFixed(0)}% من قيمة الذهب، يعني جزء كبير من فلوسك رايح على الشغل مب على الذهب.`);
+  tips.push(`لو بعتيها بعدين، المصنعية والضريبة (${fmt(make+v)} ر.ع) ما ترجع لك، ويخصم المحل بعد على الجرام. فإذا هدفك ادخار، اختاري قطع مصنعيتها قليلة أو سبايك.`);
+  if(k==18) tips.push('عيار 18 قيمته عند البيع أقل من 21، فالمصنعية العالية عليه خسارة أكبر.');
+  if(k==24) tips.push('عيار 24 لين وينخدش بسرعة، يناسب السبايك والادخار أكثر من اللبس اليومي.');
+  if(!isFinite(mk)) tips.push('اكتبي سعر السوق اليوم فوق وأكشف لك إذا المحل رافع سعر الجرام ومقلل المصنعية عشان يبين رخيص.');
+  else if(Math.abs(mk)<=0.005) tips.push('سعر الجرام عند المحل نفس السوق 👌');
+  card.badge={t:lvl,c};copyLines.push(`نصيحة الخبيرة: ${lvl}`);
+  return `<div class="adv"><h4>🧠 نصيحة الخبيرة</h4><span class="lvl" style="background:${c}">${lvl}</span><ul>${tips.map(t=>`<li>${t}</li>`).join('')}</ul><p class="hint" style="margin-top:8px">التقييم تقريبي ويختلف حسب نوع الشغل (يدوي، ماركة، أحجار).</p></div>`;
+}
+function calc(){
+  copyLines=[];card={lines:[]};
+  const mg=marketG();
+  const g=gramPrice(),w=num('weight');
+  $('conv').textContent=(pm=='24'&&g>0&&k!=24)?`سعر جرام عيار ${k} تقريباً = ${fmt(g)} ر.ع`:'';
+  let h='';
+  if(tab=='D'){
+    if(!(w>0))return empty('اكتبي الوزن وبيانات المحلين');
+    const pa=num('pa'),pb=num('pb'),xa=num('ma')||0,xb=num('mb')||0;
+    if(!(pa>0&&pb>0))return empty('اكتبي سعر الجرام من كل محل');
+    const ma=mam=='g'?xa*w:xa,mb=mbm=='g'?xb*w:xb;
+    const ta=pa*w+ma+tax(pa*w,ma),tb=pb*w+mb+tax(pb*w,mb),d=Math.abs(ta-tb);
+    const ua=mg>0?(pa-mg)*w:0,ub=mg>0?(pb-mg)*w:0;
+    card.label=ta<tb?'المحل الأول أرخص بـ':'المحل الثاني أرخص بـ';card.big=fmt(d);
+    h=row('المحل الأول',fmt(ta))+row('المحل الثاني',fmt(tb))+row(`فايدة الأول (${fmt((ma+ua)/w)} للجرام)`,fmt(ma+ua))+row(`فايدة الثاني (${fmt((mb+ub)/w)} للجرام)`,fmt(mb+ub));
+    if(mg>0){if(ua>0.005*w)h+=verdict(`⚠️ المحل الأول رافع سعر الجرام ${fmt(pa-mg)} فوق السوق`,'#3a1712');if(ub>0.005*w)h+=verdict(`⚠️ المحل الثاني رافع سعر الجرام ${fmt(pb-mg)} فوق السوق`,'#3a1712');}
+    card.badge=null;
+    h+=d<0.0005?verdict('السعرين نفس الشي!','#33290c'):verdict(`${ta<tb?'المحل الأول':'المحل الثاني'} أرخص بـ ${fmt(d)} ر.ع 👌`,'#12301c');
+    if(d>=0.0005)card.badge={t:'الأوفر لك 👌',c:'#1f6b3a'};
+  }else{
+    if(!(g>0&&w>0))return empty('اكتبي سعر الجرام والوزن');
+    const gold=g*w;
+    if(tab=='A'){
+      const m=num('make')||0,make=mm=='g'?m*w:m,v=tax(gold,make);
+      const mk=mg>0?g-mg:NaN,up=mk>0?mk*w:0;
+      h=head('السعر المتوقع',gold+make+v)+row('فايدة المحل تقريباً',fmt(make+up))+row(`قيمة الذهب (${w} جم عيار ${k})`,fmt(gold))+row('المصنعية',fmt(make))+(up>0?row('رفع سعر الجرام فوق السوق',fmt(up)):'')+row('الضريبة',fmt(v));
+      if(make>0||up>0)h+=advise(make/w,w,gold,make,v,mm=='t',mk);
+    }else if(tab=='B'){
+      const paid=num('paid');
+      if(!(paid>0))return empty('اكتبي المبلغ اللي دفعتيه');
+      const pre=$('vatB').checked?paid/1.05:paid,make=pre-gold,per=make/w,mk=mg>0?g-mg:NaN,up=mk>0?mk*w:0;
+      h=head('فايدة المحل تقريباً',Math.max(make+up,0))+row('يعني على كل جرام',fmt(Math.max(per+(up/w),0)))+row(`قيمة الذهب (${w} جم عيار ${k})`,fmt(gold))+(up>0?row('رفع سعر الجرام فوق السوق',fmt(up)):'')+row('المبلغ بدون ضريبة',fmt(pre))+row('الضريبة',fmt(paid-pre));
+      h+=make<0?verdict('المبلغ أقل من قيمة الذهب نفسه! تأكدي من العيار أو سعر الجرام.','#3a1f12'):advise(per,w,gold,make,paid-pre,false,mk);
+    }else if(tab=='C'){
+      const cut=num('cut')||0,val=Math.max((g-cut)*w,0),np=num('newp');
+      h=head('ذهبك القديم يسوى تقريباً',val)+row(`قيمته بسعر اليوم (${w} جم عيار ${k})`,fmt(gold))+row('خصم المحل',fmt(Math.min(cut*w,gold)));
+      if(np>0){const diff=np-val;h+=diff>=0?verdict(`إذا بدلتي بالقطعة الجديدة (${fmt(np)} ر.ع) بتدفعي زيادة تقريباً ${fmt(diff)} ر.ع`,'#33290c'):verdict(`ذهبك القديم يغطي القطعة الجديدة، ويرجع لك تقريباً ${fmt(-diff)} ر.ع`,'#12301c')}
+    }else if(tab=='Z'){
+      const pure=w*k/24,p24=price24(),value=pure*p24;
+      h=row(`ذهبك (${w} جم عيار ${k}) يعادل ذهب خالص`,`${pure.toFixed(2)} جم`)+row('النصاب','85.00 جم');
+      if(pure>=85)h=head('الزكاة الواجبة تقريباً',value*0.025)+h+row('قيمة الذهب الخالص',fmt(value))+verdict('وصل النصاب، الزكاة 2.5% من قيمته إذا مر عليه حول.','#12301c');
+      else{card.label='ذهبك الخالص';card.big=pure.toFixed(2)+' جم';h+=verdict(`ما وصل النصاب، باقي ${(85-pure).toFixed(2)} جم خالص.`,'#33290c')}
+    }
+  }
+  $('out').innerHTML=h;$('copy').disabled=false;$('shot').disabled=!card.big;
+}
+
+$('copy').onclick=async()=>{
+  const text=`✨ ${NAMES[tab]}\n${copyLines.join('\n')}\n\nاحسبي ذهبك من هني 👇\n${LINK}\nسناب: @mthr2x`;
+  try{await navigator.clipboard.writeText(text);$('copied').textContent='انسخت! ألصقيها في الواتساب 🤍';$('manual').hidden=true}
+  catch(e){$('manual').value=text;$('manual').hidden=false;$('manual').select();$('copied').textContent='ما قدرت أنسخ، حددي النص اللي تحت وانسخيه.'}
+};
+
+$('shot').onclick=()=>{
+  const ln=card.lines.map(([a,b])=>`<div><span>${a}</span><b>${b}</b></div>`).join('');
+  const bd=card.badge?`<div class="bd" style="background:${card.badge.c}">${card.badge.t}</div>`:'<div style="height:5%"></div>';
+  const big=card.big.includes('جم')?card.big:`${card.big} <small>ر.ع</small>`;
+  $('sc').innerHTML=`<div class="coin">Au</div><h2>حاسبة الذهب</h2><div class="t">${NAMES[tab]}</div><div class="lab">${card.label}</div><div class="num">${big}</div>${bd}<div class="ln">${ln}</div><div class="ft">${document.querySelector('.snap .qr').outerHTML}<p>احسبي ذهبك قبل لا تشتري<br>سناب <b>@mthr2x</b></p></div>`;
+  $('ov').hidden=false;
+};
+$('ovx').onclick=()=>$('ov').hidden=true;
+addEventListener('keydown',e=>{if(e.key=='Escape')$('ov').hidden=true});
+const EX={A:{price:'42.000',market:'41.000',weight:'10',make:'3'},B:{price:'41.500',market:'41.500',weight:'10',paid:'460'},C:{price:'41.500',weight:'15',cut:'1.5',newp:'700'},D:{weight:'10',pa:'41.500',ma:'3',pb:'41.200',mb:'35'},Z:{price:'41.500',weight:'110'}};
+document.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>{
+  const t=b.dataset.ex;k=21;press($('karats'),'k',21);pm='k';press($('pmode'),'m','k');mm='g';press($('mmode'),'m','g');mam='g';press($('mam'),'m','g');mbm=t=='D'?'t':'g';press($('mbm'),'m',mbm);
+  $('market').value='';
+  for(const[id,v]of Object.entries(EX[t]))$(id).value=v;
+  $('how').open=false;setTab(t);$('out').scrollIntoView({behavior:'smooth',block:'center'});
+});
+
+try{const s=JSON.parse(localStorage.getItem('goldcalc')||'{}');if(s.price)$('price').value=s.price}catch(e){}
+document.addEventListener('input',()=>{try{localStorage.setItem('goldcalc',JSON.stringify({price:$('price').value}))}catch(e){}});
+setTab('A');
+}
+</script>
+
+</body>
+</html>
