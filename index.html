@@ -378,6 +378,16 @@ const outOpen=new Set();
 let ageF='',subF='',PERKS=[];
 const TRK={q:[],seen:new Set()};
 function trk(ev,chart,size){size=String(size||'').trim();if(!size||size.indexOf('__')===0)return;const k=ev+'|'+chart+'|'+size;if(TRK.seen.has(k))return;TRK.seen.add(k);TRK.q.push({ev,chart,size});if(TRK.q.length>=10)flushTrk()}
+/* بكسل ميتا: يشتغل لما ينكتب «رقم البكسل» في تبويب الإعدادات. ما يرسل اسم ولا رقم هاتف، وما يشتغل في صفحات القياسات وتتبع الطلب. الأسعار تتحول للدولار (الريال مثبت 2.6008) */
+const PX={id:'',q:[],off:/[?&](m|track)=/.test(location.search),ic:false,had:null};
+const usd=v=>Math.round(v*2.6008*100)/100;
+function pxSend(a){if(PX.off)return;if(PX.id)try{window.fbq(...a)}catch(e){}else if(PX.q.length<30)PX.q.push(a)}
+function px(ev,items,val,id){const a=['track',ev,{content_type:'product',content_ids:items.map(i=>i.code),contents:items.map(i=>({id:i.code,quantity:i.q||1})),value:usd(val),currency:'USD'}];if(id)a.push({eventID:id});pxSend(a)}
+function pxInit(v){const id=String(v||'').replace(/[٠-٩]/g,c=>'٠١٢٣٤٥٦٧٨٩'.indexOf(c)).trim();if(PX.off||PX.id||!/^\d{14,17}$/.test(id))return;
+ if(!window.fbq){const n=window.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!window._fbq)window._fbq=n;n.push=n;n.loaded=true;n.version='2.0';n.queue=[];const t=document.createElement('script');t.async=true;t.src='https://connect.facebook.net/en_US/fbevents.js';document.head.appendChild(t)}
+ window.fbq('set','autoConfig',false,id);window.fbq('init',id);window.fbq('track','PageView');PX.id=id;PX.q.splice(0).forEach(pxSend)}
+function pxCart(){const now={};for(const i of cart)now[i.code]=(now[i.code]||0)+i.q;const add=PX.had?Object.keys(now).map(c=>({code:c,q:now[c]-(PX.had[c]||0)})).filter(x=>x.q>0):[];PX.had=now;
+ if(add.length)px('AddToCart',add,add.reduce((t,x)=>{const i=cart.filter(y=>y.code===x.code).pop(),p=P.find(y=>y.code===x.code);return t+(p?ip(i,p)*x.q:0)},0))}
 function flushTrk(){if(!TRK.q.length||!SCRIPT_URL)return;const b=JSON.stringify({loyalty:1,track:TRK.q.splice(0)});try{if(!(navigator.sendBeacon&&navigator.sendBeacon(SCRIPT_URL,new Blob([b],{type:'text/plain'}))))fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:b})}catch(e){}}
 addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushTrk()});addEventListener('pagehide',flushTrk);setInterval(flushTrk,30000);
 function fitsAge(p,a){const ch=chartOf(p),sz=ch==='mukh'?a[1]:ch==='sarw'?a[2]:null;if(!sz)return true;const av=p.one==='نعم'?list(p.readyStock):list(p.sizes);return av.some(z=>sz.includes(z))} const readyLeft=(p,z)=>list(p.readyStock).filter(x=>x===z).length>cart.filter(i=>i.code===p.code&&i.ready&&(i.rs===z||i.size===('مقاس '+z+' جاهز'))).length;
@@ -477,7 +487,7 @@ function syncCart(now){clearTimeout(cT);if(!now){cT=setTimeout(()=>syncCart(1),1
  try{if(!(navigator.sendBeacon&&navigator.sendBeacon(SCRIPT_URL,new Blob([b],{type:'text/plain'}))))fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:b})}catch(e){}}
 let brand=(location.hash.slice(1)==='wear')?'wear':'mini', col='الكل', cart=[], disc=null;
 try{cart=JSON.parse(localStorage.getItem('sadeel-cart')||'[]')}catch(e){}
-const save=()=>{try{localStorage.setItem('sadeel-cart',JSON.stringify(cart))}catch(e){};$('#count').textContent=cart.reduce((s,i)=>s+i.q,0)};
+const save=()=>{pxCart();try{localStorage.setItem('sadeel-cart',JSON.stringify(cart))}catch(e){};$('#count').textContent=cart.reduce((s,i)=>s+i.q,0)};
 
 
 /* أيقونات بستايل الشعار: خط كحلي ولمسة وردي مثل الفيونكة */
@@ -602,7 +612,7 @@ function openP(code){$('#pd').classList.remove('rdy');const p=P.find(x=>x.code==
  <button class="cta" id="add" ${out||preClosed(p)?'disabled':''}>${out?'نفدت الكمية':preClosed(p)?'انتهى الطلب المسبق':preOf(p)?'اطلبيها مسبقًا':'أضيفي للسلة'}</button><div class="err" id="perr" role="alert"></div><button type="button" class="vbtn" data-share="${esc(p.code)}">أرسلي رابط القطعة</button>
  <p class="note" id="pnote">${esc(delivTxt(p,null))}</p>
  ${relOf(p).length?`<div class="lbl">كمّلي اللبسة</div><div class="rel">${relOf(p).map(r=>`<button class="ritem" data-p="${esc(r.code)}"><span class="rth">${imgsOf(r)[0]?`<img src="${esc(imgsOf(r)[0])}" alt="">`:dress(r.shape,r.c,r.a)}</span><span><b>${esc(r.name||r.code)}</b><small>${omr(eff(r))}</small></span></button>`).join('')}</div>`:''}</div></div>`;
- show('#pd');$('#pd').scrollTop=0}
+ show('#pd');$('#pd').scrollTop=0;px('ViewContent',[{code:p.code}],eff(p))}
 function addToCart(){const {p}=sel;queueMicrotask(()=>{if(cart.some(i=>i.code===p.code))trk('cart',chartOf(p),sel.ready||sel.size)});
  const nosz=!list(p.sizes).length&&p.custom!=='نعم';if(!sel.size&&!nosz){$('#perr').textContent='اختاري المقاس أولًا';return}
  let size=sel.size;
@@ -688,7 +698,7 @@ function openCart(){
  <label class="chk pol"><input type="checkbox" id="f_pol" ${polOK?'checked':''}> <span><b>سياسة الاسترجاع والاستبدال</b><small>${esc(POLICY)}</small><small style="color:var(--ink);font-weight:700;margin-top:4px">قرأت السياسة وأوافق عليها</small></span></label>
  <button type="button" class="cta" id="send">تأكيد الطلب</button><div class="err" id="cerr"></div>
  <p class="note">بعد التأكيد يوصلنا طلبك مباشرة، ونتواصل معك بعد التحقق من التحويل.</p></div>`;
- show('#cart');syncCart();checkStock();}
+ show('#cart');if(!PX.ic){PX.ic=true;px('InitiateCheckout',cart,t.tot)}syncCart();checkStock();}
 let no=Date.now().toString().slice(-6);
 async function applyCode(){const v=$('#dc').value.trim().toUpperCase(),c=CODES.find(x=>x.code.toUpperCase()===v&&x.on==='نعم');
  if(!v){disc=null;openCart();return}
@@ -743,7 +753,7 @@ async function placeOrder(){const b=$('#send');b.disabled=true;b.textContent='ج
  if(SCRIPT_URL){try{await fetch(SCRIPT_URL,{method:'POST',mode:'no-cors',body:JSON.stringify(o)});sent=true}catch(e){try{await framePost(SCRIPT_URL,o,false);sent=true}catch(e2){}}}
  if(SCRIPT_URL&&!sent){b.disabled=false;b.textContent='تأكيد الطلب';$('#cerr').textContent='ما قدرنا نرسل الطلب، تأكدي من الإنترنت وحاولي مرة ثانية';return}
  no=Date.now().toString().slice(-6);placed={no:o.no,name:o.name,phone:o.phone,total:o.total,items:o.items.map(x=>x.code+' · '+x.size),when:[...new Set(o.items.map(x=>x.when))],demo:!SCRIPT_URL};
- clearTimeout(cT);cSig='';newCid();cart=[];disc=null;rcData='';polOK=false;F.note='';F.gift=false;F.gm='';save();showDone();}
+ px('Purchase',o.items,o.total,'sd-'+o.no);PX.ic=false;clearTimeout(cT);cSig='';newCid();cart=[];disc=null;rcData='';polOK=false;F.note='';F.gift=false;F.gm='';save();showDone();}
 function showDone(){const d=placed;$('#cart').innerHTML=`<button class="x" data-close aria-label="إغلاق">×</button><div class="cbody done"><img src="img/brand/bow.png" alt="" style="width:140px;display:block;margin:10px auto"><h3>وصلنا طلبك 🤍</h3><p class="dno">رقم الطلب <b>#${d.no}</b></p>
  <div class="sum">${d.items.map(x=>`<div><span>${esc(x)}</span></div>`).join('')}<div class="tot"><span>الإجمالي</span><span>${omr(d.total)}</span></div></div>
  <p>${d.when.map(esc).join('<br>')}</p><p class="note">بنراجع التحويل ونأكد طلبش، ويوصلش مسج على الواتساب مع كل تحديث. خلي رقم الطلب عندش.</p>
@@ -855,6 +865,7 @@ function applySheet([pr,co,cd,st,cw,cm,cs,rv],at){
  CODES=cd.map(r=>({code:r['الكود'],type:r['النوع'],val:r['القيمة'],end:r['ينتهي في'],min:r['الحد الأدنى'],on:r['فعّال']}));
  const g=k=>st.find(r=>r['الإعداد']===k)?.['القيمة'];
  S={...S,whatsapp:g('رقم الواتساب')||S.whatsapp,feeOffice:num(g('توصيل المكتب')??S.feeOffice),feeDoor:num(g('توصيل باب البيت')??S.feeDoor),courier:g('شركة التوصيل')||S.courier,giftWrap:num(g('تغليف الهدية')??S.giftWrap),giftFee:num(g('توصيل الهدية')??S.giftFee),ribbon:g('شريط الإعلان')||S.ribbon,bank:g('البنك')||S.bank,bankName:g('اسم صاحب الحساب')||S.bankName,bankPhone:g('رقم التحويل بالهاتف')||S.bankPhone,bankAcc:g('رقم الحساب')||S.bankAcc,bankIban:g('IBAN')||S.bankIban,prep:g('مدة التسليم الفوري')||S.prep,custom:g('مدة التفصيل')||S.custom,site:g('رابط الموقع')||S.site,bundle:num(g('خصم الطقم')??S.bundle),ringOff:num(g('خصم الخواتم مع اللبسة')??S.ringOff),freeBurqa:(g('برقع هدية مع اللبسة')??'نعم')!=='لا',freeMini:num(g('توصيل مجاني ميني فوق')??S.freeMini),freeWear:num(g('توصيل مجاني وير فوق')??S.freeWear),burqaWith:num(g('سعر البرقع مع أي قطعة')??S.burqaWith)};
+ pxInit(g('رقم البكسل'));
  const toCh=(rows,unit)=>rows.length?{cols:Object.keys(rows[0]),rows:rows.map(r=>Object.values(r)),unit}:null;
  for(const [k,rows] of [['wear',cw],['mukh',cm],['sarw',cs]]){const n=toCh(rows,CH[k].unit);if(n)CH[k]={...CH[k],cols:n.cols,rows:n.rows}}
  REVIEWS=rv.map(r=>({name:r['الاسم'],text:r['الرأي'],img:r['الصورة'],line:r['القسم'],status:r['الحالة']}));renderRevs();
@@ -874,7 +885,7 @@ if(qs.get('m')){const m=qs.get('m').split('_').slice(0,7),code=qs.get('c')||'',n
 else{heroes();renderPromos();render();save();renderRevs();}
 /* رابط مباشر لقطعة: sadeel-om.github.io/?p=SM%2001 */
 load().finally(()=>{const c=(qs.get('p')||'').trim().toUpperCase();if(!c)return;const p=P.find(x=>String(x.code).toUpperCase()===c&&x.status!=='مخفي');
- if(p){brand=p.brand;col='الكل'}history.replaceState(null,'',location.pathname+'#'+brand);if(p){render();openP(p.code)}});
+ if(p){brand=p.brand;col='الكل'}history.replaceState(null,'',location.pathname+(qs.get('fbclid')?'?fbclid='+encodeURIComponent(qs.get('fbclid')):'')+'#'+brand);if(p){render();openP(p.code)}});
 async function loadPromos(){if(!SHEET_ID)return;try{const r=await tab('الإعلانات');if(!r.length||!('العنوان' in r[0]))return;
  PROMOS=r.map(x=>({tag:x['الوسم'],title:x['العنوان'],text:x['النص'],price:x['السعر'],was:x['السعر قبل'],btn:x['الزر'],brand:x['القسم']==='وير'?'wear':'mini',col:x['الكولكشن'],code:x['القطعة'],img:x['الصورة'],order:num(x['الترتيب']),status:x['الحالة']||'ظاهر'})).sort((a,b)=>a.order-b.order);if(!new URLSearchParams(location.search).get('m'))renderPromos()}catch(e){}}
 loadPromos();
