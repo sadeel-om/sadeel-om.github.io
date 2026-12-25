@@ -70,6 +70,22 @@ label{font-weight:700;font-size:14px;display:block;margin-bottom:4px}
 .toast.err{background:var(--bad)}
 .busy{position:fixed;inset:0;background:rgba(251,245,239,.7);z-index:15;display:none;align-items:center;justify-content:center;font-weight:700}
 .login{max-width:380px;margin:12vh auto;padding:16px}
+.oitems{display:grid;gap:8px}
+.oitem{display:grid;grid-template-columns:84px 1fr auto;gap:12px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px}
+.oitem .ph{padding:0;border:0;background:var(--roseL);border-radius:10px;width:84px;height:105px;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:13px;color:var(--mut)}
+.oitem .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.oitem .inf{min-width:0;font-size:14px;line-height:1.45;overflow-wrap:anywhere}
+.oitem .inf .c{font-weight:700;font-size:16px}
+.oitem .inf .z{font-weight:700;font-size:17px;color:var(--roseD)}
+.oitem .inf .xq{background:var(--warnL);color:var(--warn);border-radius:999px;padding:1px 10px;font-weight:700}
+.oitem .ck{display:flex;flex-direction:column;align-items:center;gap:2px;margin:0;font-size:12px;color:var(--mut);cursor:pointer;min-width:52px;padding:8px 0}
+.oitem .ck input{width:28px;height:28px;accent-color:var(--ok)}
+.oitem.done{background:var(--okL);border-color:#BFE0CD}
+.oitem.done .ck{color:var(--ok)}
+.imgdlg{position:fixed;inset:0;background:rgba(62,42,42,.92);z-index:18;display:none;flex-direction:column;align-items:center;gap:12px;padding:16px;overflow:auto}
+.imgdlg.on{display:flex}
+.imgdlg .hd{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;max-width:560px;color:#fff;font-weight:700}
+.imgdlg img{width:100%;max-width:560px;height:auto;border-radius:14px}
 .previews{display:flex;gap:8px;flex-wrap:wrap}
 .previews img{width:72px;height:90px;object-fit:cover;border-radius:10px}
 a{color:var(--roseD)}
@@ -276,6 +292,7 @@ a{color:var(--roseD)}
   <button type="button" class="btn" id="lblGo">🖨️ اطبعي</button>
   <p class="mut" style="margin:0">في نافذة الطباعة خلي الهوامش «بدون» (None) والمقياس 100٪.</p>
 </div></div>
+<div class="imgdlg" id="imgDlg" role="dialog" aria-modal="true" aria-labelledby="imgT"><div class="hd"><span id="imgT"></span><button type="button" class="btn sec sm" id="imgX">إغلاق</button></div><div id="imgBody" class="grid" style="width:100%;max-width:560px"></div></div>
 <div class="wadlg" id="wadlg" role="dialog" aria-modal="true" aria-labelledby="waT"><div class="box">
   <div class="row between"><h3 id="waT" style="margin:0">رسالة واتساب</h3><button type="button" class="btn sec sm" id="waX">إغلاق</button></div>
   <div class="mut" id="waTo"></div>
@@ -382,6 +399,55 @@ function renderOrderFilters() {
   $('#ofilters').querySelectorAll('button').forEach(b => b.onclick = () => { oFilter = b.dataset.s; renderOrders(); });
 }
 
+/* القطع بصورها داخل بطاقة الطلب، مع علامة «جهزتها» محفوظة في نفس الجهاز */
+function cardItems(o) {
+  const items = orderItems(o), left = parseRes(o.reserved);
+  const sz = v => String(v).replace(/مقاس|إنش/g, '').trim();
+  items.forEach(i => { for (let n = 0; n < i.q; n++) { const k = left.findIndex(r => norm(r.code) === norm(i.code) && sz(r.size) === sz(i.size)); if (k >= 0) left.splice(k, 1); } });
+  // قطع محجوزة للطلب وما طلعت في النص (مثل قطعة انضافت بعدين)
+  left.forEach(r => { if (!items.some(i => norm(i.code) === norm(r.code) && sz(i.size) === sz(r.size))) { const p = product(r.code); items.push({ code: r.code, size: r.size, details: [], q: left.filter(x => norm(x.code) === norm(r.code) && x.size === r.size).length, price: p ? prodPrice(p) : 0, extra: [] }); } });
+  return items;
+}
+const pickKey = o => 'sadeelPick:' + o.no;
+function picks(o) { try { return JSON.parse(store.get(pickKey(o)) || '[]'); } catch (e) { return []; } }
+const isPacking = o => ['تم الشحن', 'تم التسليم', 'ملغي'].indexOf(o.status) < 0;
+const itemIds = items => { const seen = {}; return items.map(i => { const k = norm(i.code) + '|' + i.size; seen[k] = (seen[k] || 0) + 1; return k + '|' + seen[k]; }); };
+function itemsHtml(o) {
+  const items = cardItems(o);
+  if (!items.length) return `<div class="lines">${esc(o.lines)}</div>`;
+  const ids = itemIds(items), done = picks(o), pk = isPacking(o);
+  return `<div class="row between"><b>القطع (${items.reduce((a, i) => a + i.q, 0)})</b>${pk ? '<span class="mut o-cnt"></span>' : ''}</div>
+      <div class="oitems">${items.map((i, n) => {
+    const p = product(i.code), img = p ? imgUrl(p, 400) : '', size = /^[\d.]+(\s*إنش)?$/.test(i.size) ? 'مقاس ' + i.size : i.size;
+    return `<div class="oitem" data-id="${esc(ids[n])}" data-q="${i.q}">
+        <button type="button" class="ph" data-code="${esc(i.code)}" data-size="${esc(size)}" aria-label="كبري صورة ${esc(i.code)}">${img ? `<img src="${esc(img)}" alt="${esc(i.code)}" loading="lazy">` : 'بدون صورة'}</button>
+        <div class="inf"><div class="c"><span dir="ltr">${esc(i.code)}</span>${i.q > 1 ? ` <span class="xq">${i.q} حبات</span>` : ''}</div>${p && p['الاسم'] ? `<div>${esc(p['الاسم'])}</div>` : ''}${i.size ? `<div class="z">${esc(size)}</div>` : ''}${i.details.length ? `<div class="mut">${esc(i.details.join(' · '))}</div>` : ''}${i.extra.length ? `<div class="mut" style="white-space:pre-wrap">${esc(i.extra.join('\n'))}</div>` : ''}<div>${omr(i.price)} ر.ع</div></div>
+        ${pk ? `<label class="ck"><input type="checkbox" ${done.indexOf(ids[n]) >= 0 ? 'checked' : ''}>جهزتها</label>` : ''}</div>`; }).join('')}</div>`;
+}
+function bindItems(el, o) {
+  const boxes = [...el.querySelectorAll('.oitem .ck input')], cnt = el.querySelector('.o-cnt');
+  const paint = () => {
+    boxes.forEach(b => b.closest('.oitem').classList.toggle('done', b.checked));
+    const sum = l => l.reduce((a, b) => a + +b.closest('.oitem').dataset.q, 0), n = sum(boxes.filter(b => b.checked)), all = sum(boxes);
+    if (cnt) cnt.textContent = n === all ? 'كل القطع جاهزة ✅' : `جهزتي ${n} من ${all}`;
+  };
+  boxes.forEach(b => b.onchange = () => { store.set(pickKey(o), JSON.stringify(boxes.filter(x => x.checked).map(x => x.closest('.oitem').dataset.id))); paint(); });
+  paint();
+  el.querySelectorAll('.oitem .ph').forEach(b => b.onclick = () => openImgs(b.dataset.code, b.dataset.size));
+}
+function openImgs(code, size) {
+  const p = product(code); if (!p) return;
+  const list = String(p['الصور'] || '').split(',').map(x => x.trim()).filter(Boolean);
+  if (!list.length) return;
+  $('#imgT').innerHTML = `<span dir="ltr">${esc(code)}</span> · ${esc(size)}`;
+  $('#imgBody').innerHTML = list.map(u => `<img src="${esc(imgUrl(Object.assign({}, p, { 'الصور': u }), 1000))}" alt="${esc(code)}">`).join('');
+  $('#imgDlg').classList.add('on'); $('#imgDlg').scrollTop = 0; $('#imgX').focus();
+}
+function closeImgs() { $('#imgDlg').classList.remove('on'); $('#imgBody').innerHTML = ''; }
+$('#imgX').onclick = closeImgs;
+$('#imgDlg').onclick = e => { if (e.target.id === 'imgDlg') closeImgs(); };
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeImgs(); });
+
 function renderOrders() {
   renderOrderFilters();
   const q = $('#oq').value.trim();
@@ -395,7 +461,7 @@ function renderOrders() {
       <div class="mut">${esc(fmtDate(o.date))}</div>
       <div><b>${esc(o.name)}</b> · <a href="${waLink(o.phone)}" target="_blank" rel="noopener">${esc(o.phone)}</a>${o.phone2 ? ' · ' + esc(o.phone2) : ''}</div>
       <div class="mut">${esc(o.wilayat)}${o.address ? ' — ' + esc(o.address) : ''} · ${esc(o.delivery)}</div>
-      <div class="lines">${esc(o.lines)}</div>
+      ${itemsHtml(o)}
       <div class="row between"><b>الإجمالي: ${omr(o.total)} ر.ع</b>${o.receipt ? `<a href="${esc(o.receipt)}" target="_blank" rel="noopener">الإيصال</a>` : '<span class="mut">بدون إيصال</span>'}</div>
       ${o.notes ? `<div class="mut">${esc(o.notes)}</div>` : ''}
       ${o.usedCode ? `<div class="pill" style="${o.usedCode.valid ? 'background:var(--okL);color:var(--ok)' : 'background:var(--badL);color:var(--bad)'}">${o.usedCode.valid ? 'استخدمت كود' : '⚠️ كود غير صالح'} <span dir="ltr">${esc(o.usedCode.code)}</span></div>` : ''}
@@ -417,6 +483,7 @@ function renderOrders() {
 
   $('#olist').querySelectorAll('article').forEach(el => {
     const row = +el.dataset.row, o = D.orders.find(x => x.row === row);
+    bindItems(el, o);
     el.querySelector('.o-status').onchange = async e => {
       const s = e.target.value;
       if (s === 'ملغي' && !confirm('بتلغي الطلب ' + o.no + '؟ القطع المحجوزة بترجع للمخزون.')) { e.target.value = o.status; return; }
